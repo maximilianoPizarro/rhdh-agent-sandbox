@@ -35,7 +35,7 @@ entries:
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 2.1.0
-    created: "2026-11-28T19:55:43.0992318-03:00"
+    created: "2026-11-28T19:57:25.8702806-03:00"
     dependencies:
     - alias: rhdh
       condition: rhdh.enabled
@@ -45,7 +45,7 @@ entries:
     description: Agent-friendly Red Hat Developer Hub on OpenShift Developer Sandbox
       with Intelligent Assistant, LiteLLM, MCP tools, CPU InferenceService, and DevSpaces
       AI workflows
-    digest: 8e704c20b7969dded35f8828137f7ac9671cde670a19fb9a6f27ee2b1930ebac
+    digest: c9ee3c09351dfedc2f90a26a5e7c1f35064bd085448ace984c54ff582095d27b
     home: https://maximilianopizarro.github.io/rhdh-agent-sandbox
     icon: https://raw.githubusercontent.com/maximilianopizarro/rhdh-agent-sandbox/main/docs/assets/icon.png
     keywords:
@@ -94,7 +94,7 @@ entries:
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 1.10.3
-    created: "2026-11-28T19:55:43.0836121-03:00"
+    created: "2026-11-28T19:57:25.8552644-03:00"
     dependencies:
     - alias: rhdh
       condition: rhdh.enabled
@@ -127,4 +127,4 @@ entries:
     urls:
     - https://maximilianopizarro.github.io/rhdh-agent-sandbox/rhdh-agent-sandbox-0.1.11.tgz
     version: 0.1.11
-generated: "2026-11-28T19:55:43.0648931-03:00"
+generated: "2026-11-28T19:57:25.8273841-03:00"

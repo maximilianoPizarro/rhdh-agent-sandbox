@@ -101,7 +101,10 @@ jobs:
       - name: Package Helm chart into docs/
         run: |
           helm dependency update
-          rm -f docs/rhdh-agent-sandbox-*.tgz
+          # Repackage only this chart version. Older tarballs stay in docs/ so
+          # helm install --version 0.1.11 keeps working after a 0.2.0 release.
+          CHART_VERSION=$(grep '^version:' Chart.yaml | awk '{print $2}')
+          rm -f "docs/rhdh-agent-sandbox-${CHART_VERSION}.tgz"
           helm package . -d docs
           helm repo index docs --url https://maximilianopizarro.github.io/rhdh-agent-sandbox
           ls -lh docs/index.yaml docs/artifacthub-repo.yml docs/rhdh-agent-sandbox-*.tgz
