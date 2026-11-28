@@ -4,13 +4,21 @@ entries:
   - annotations:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
+        - kind: changed
+          description: Upgrade to Red Hat Developer Hub 2.1 (Intelligent Assistant) and Helm values remap
+        - kind: added
+          description: Chart-managed CPU InferenceService (local-cpu) wired to LiteLLM and Intelligent Assistant
+        - kind: added
+          description: Hub branding parameters (title, logo, theme colors) and Scorecard plugins
         - kind: fixed
-          description: Quote agentSpec/description in catalog YAML so Deploy Agent Verify succeeds when the spec contains colons
+          description: Kubernetes MCP uses public openshift-mcp-server image (or can be disabled)
       artifacthub.io/images: |
         - name: litellm
           image: litellm/litellm-non_root:v1.82.3-stable
         - name: openshift-mcp-server
           image: quay.io/maximilianopizarro/openshift-mcp-server:latest
+        - name: llama-cpp-server
+          image: ghcr.io/ggml-org/llama.cpp:server
       artifacthub.io/license: Apache-2.0
       artifacthub.io/links: |
         - name: Documentation
@@ -22,26 +30,30 @@ entries:
           email: maximiliano.pizarro.5@gmail.com
       artifacthub.io/prerelease: "true"
     apiVersion: v2
-    appVersion: 1.10.3
-    created: "2026-08-19T02:40:31.005619881Z"
+    appVersion: 2.1.0
+    created: "2026-11-28T22:06:27.698566066Z"
     dependencies:
     - alias: rhdh
       condition: rhdh.enabled
       name: redhat-developer-hub
       repository: https://charts.openshift.io/
-      version: 1.10.3
+      version: 2.1.0
     description: Agent-friendly Red Hat Developer Hub on OpenShift Developer Sandbox
-      with Lightspeed, LiteLLM, MCP tools, and DevSpaces AI workflows
-    digest: 292d694563183857410700f12e029470bd2bf07af3c4e2fea78dd458b6d4abd6
+      with Intelligent Assistant, LiteLLM, MCP tools, CPU InferenceService, and DevSpaces
+      AI workflows
+    digest: cc611be9454d38f9d6f71e2a83bee63bd6cf875480939325baf18745c09b7487
     home: https://maximilianopizarro.github.io/rhdh-agent-sandbox
     icon: https://raw.githubusercontent.com/maximilianopizarro/rhdh-agent-sandbox/main/docs/assets/icon.png
     keywords:
     - openshift
     - developer-hub
     - backstage
+    - intelligent-assistant
     - lightspeed
     - mcp
     - litellm
+    - kserve
+    - openshift-ai
     - devspaces
     - ai
     kubeVersion: '>=1.25.0-0'
@@ -54,6 +66,6 @@ entries:
     - https://github.com/maximilianopizarro/rhdh-agent-sandbox
     type: application
     urls:
-    - https://maximilianopizarro.github.io/rhdh-agent-sandbox/rhdh-agent-sandbox-0.1.11.tgz
-    version: 0.1.11
-generated: "2026-08-19T02:40:30.983871026Z"
+    - https://maximilianopizarro.github.io/rhdh-agent-sandbox/rhdh-agent-sandbox-0.2.0.tgz
+    version: 0.2.0
+generated: "2026-11-28T22:06:27.684861052Z"
