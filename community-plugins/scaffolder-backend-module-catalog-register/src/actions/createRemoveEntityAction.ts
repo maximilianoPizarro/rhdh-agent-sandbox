@@ -257,7 +257,7 @@ export function createRemoveEntityAction() {
       const name = ctx.input.name;
       const kind = (ctx.input.kind ?? 'component').toLowerCase();
       const namespace = readNamespace(ctx.input.namespace);
-      const pendingName = `pending-entity-${name}`;
+      const pendingNames = [`pending-entity-${name}`, `pending-${name}`];
       const registeredCm =
         process.env.REGISTERED_CATALOG_CM ??
         'rhdh-agent-sandbox-registered-catalog';
@@ -268,8 +268,17 @@ export function createRemoveEntityAction() {
         `api-${name}-agent.yaml`,
       ];
 
-      await deleteIfExists(`/api/v1/namespaces/${namespace}/configmaps/${pendingName}`);
-      ctx.logger.info(`Removed pending ConfigMap if present: ${namespace}/${pendingName}`);
+      for (const pendingName of pendingNames) {
+        await deleteIfExists(`/api/v1/namespaces/${namespace}/configmaps/${pendingName}`);
+        ctx.logger.info(`Removed pending ConfigMap if present: ${namespace}/${pendingName}`);
+      }
+      await deleteIfExists(
+        `/apis/serving.kserve.io/v1beta1/namespaces/${namespace}/inferenceservices/${name}`,
+      );
+      await deleteIfExists(
+        `/apis/serving.kserve.io/v1alpha1/namespaces/${namespace}/servingruntimes/${name}-runtime`,
+      );
+      ctx.logger.info(`Removed InferenceService and ServingRuntime if present: ${namespace}/${name}`);
 
       const existing = await k8sRequest(
         'GET',

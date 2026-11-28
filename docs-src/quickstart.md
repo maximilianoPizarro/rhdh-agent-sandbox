@@ -1,4 +1,3 @@
-<!-- Chart 0.2.0 / RHDH 2.1: fresh install required (PG18). Default model is local-cpu InferenceService. -->
 ---
 layout: default
 title: Quickstart
@@ -6,34 +5,30 @@ permalink: /quickstart/
 ---
 
 
+Chart **0.2.0** installs **Red Hat Developer Hub 2.1**. A namespace that still runs chart 0.1.x (RHDH 1.10, PostgreSQL 15) needs a fresh install. See [Upgrade to 0.2.0](https://maximilianopizarro.github.io/rhdh-agent-sandbox/upgrade-0.2.0/).
+
 ## Prerequisites
 
 - `oc login` to Developer Sandbox
 - Helm 3.14+
-- **Quota budget:** chart baseline is ~525m CPU / ~2.2Gi memory requests plus **6Gi PVC** (5Gi dynamic-plugins + 1Gi Postgres). Leave headroom before Golden Path agents or DevSpaces (~512Mi request / 3Gi limit per workspace).
+- **Quota budget:** chart baseline is about 1.5 CPU once `local-cpu` is included (1 CPU for the model). Leave headroom before a second model or DevSpaces. The model volume is a 1Gi emptyDir, not a PVC. Postgres uses a 1Gi PVC.
 
 ## Install
 
-From the Helm repo (reproducible chart tag):
+From the Helm repo:
 
 ```bash
 helm repo add rhdh-agent https://maximilianopizarro.github.io/rhdh-agent-sandbox
 helm repo update
 export MODEL_API_KEY=$(oc whoami -t)
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.1.11 \
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.0 \
   -n "$(oc project -q)" \
   --set secrets.modelApiKey="$MODEL_API_KEY" \
   --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
   --timeout 20m --wait=false
 ```
 
-Wait for Hub **2/2** (first pull can take 5–10 minutes):
-
-```bash
-oc wait --for=condition=available deploy/rhdh-agent-developer-hub -n "$(oc project -q)" --timeout=600s
-```
-
-Or from a git clone of this chart:
+Or from a git clone of tag `v0.2.0`:
 
 ```bash
 export MODEL_API_KEY=$(oc whoami -t)
@@ -44,44 +39,36 @@ helm upgrade --install rhdh-agent . -n "$(oc project -q)" \
   --timeout 20m --wait=false
 ```
 
-OpenShift Console **Helm** form: set **Cluster Router Base** (required), OpenShift token, and LiteMaaS key. Leave Git revision empty to pin `v` + chart version (e.g. `v0.1.11`).
+OpenShift Console **Helm** form: set **Cluster Router Base** (required), OpenShift token, and LiteMaaS key. Leave Git revision empty to pin `v0.2.0`.
 
 ## Verify
 
 ```bash
-oc get pods -l app.kubernetes.io/part-of=rhdh-agent-sandbox
-oc get route -l app.kubernetes.io/part-of=rhdh-agent-sandbox
+oc wait --for=condition=available deploy/rhdh-agent-developer-hub -n "$(oc project -q)" --timeout=600s
+oc wait --for=condition=Ready inferenceservice/local-cpu -n "$(oc project -q)" --timeout=600s
 ```
 
-Open the Developer Hub route and sign in as **Guest**.
-
-Refresh `model-api-key` only if Lightspeed or LiteLLM chat returns **401** (~24h token TTL):
-
-```bash
-oc patch secret/rhdh-agent-sandbox-secrets --type=merge \
-  -p "{\"stringData\":{\"model-api-key\":\"$(oc whoami -t)\"}}"
-oc rollout restart deploy/rhdh-agent-sandbox-litellm
-```
+Open the Developer Hub route and sign in as **Guest**. Intelligent Assistant is at `/intelligent-assistant`. The default model is **local-cpu**.
 
 ## Next steps
 
-- Hub → **Create** → **Deploy Agent (Golden Path)**
+- Hub → **Create** → **Deploy CPU model (OpenShift AI)** or **Deploy Agent (Golden Path)**
 - DevSpaces workspaces are created **stopped** — start from Dev Spaces after Create
-- Open the new Component → **Topology** and **Documentation** tabs (Topology fills in after the BuildConfig Deployment is Ready; no git push)
+- Open the new Component → **Topology** and **Documentation**
 
 ## Reinstall from zero
 
-`helm uninstall` runs a **pre-delete hook** that removes Golden Path workloads, pending catalog ConfigMaps, and chart PVCs (keeps `litemaas-credentials` and unlabeled apps like legacy demos).
+`helm uninstall` runs a **pre-delete hook** that removes Golden Path workloads, pending catalog ConfigMaps, and chart PVCs (keeps `litemaas-credentials`).
 
 ```bash
 helm uninstall rhdh-agent -n "$(oc project -q)"
+oc delete pvc data-rhdh-agent-sandbox-postgresql-0 --ignore-not-found
+oc delete pvc -l app.kubernetes.io/name=developer-hub --ignore-not-found
 helm repo update
 export MODEL_API_KEY=$(oc whoami -t)
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.1.11 \
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.0 \
   -n "$(oc project -q)" \
   --set secrets.modelApiKey="$MODEL_API_KEY" \
   --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
   --timeout 20m --wait=false
 ```
-
-See [Troubleshooting — Reinstall]({{ '/troubleshooting/' | relative_url }}) if Hub returns 503 or pods stay Pending.

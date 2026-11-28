@@ -1,10 +1,12 @@
 # Quickstart
 
+Chart **0.2.0** installs **Red Hat Developer Hub 2.1**. A namespace that still runs chart 0.1.x (RHDH 1.10, PostgreSQL 15) needs a fresh install. See [Upgrade to 0.2.0](https://maximilianopizarro.github.io/rhdh-agent-sandbox/upgrade-0.2.0/).
+
 ## Prerequisites
 
 - `oc login` to Developer Sandbox
 - Helm 3.14+
-- **Quota budget:** ~525m CPU / ~2.2Gi memory requests plus 6Gi PVC before Golden Path agents or DevSpaces
+- **Quota budget:** chart baseline is about 1.5 CPU once `local-cpu` is included (1 CPU for the model). Leave headroom before a second model or DevSpaces. The model volume is a 1Gi emptyDir, not a PVC. Postgres uses a 1Gi PVC.
 
 ## Install
 
@@ -14,36 +16,54 @@ From the Helm repo:
 helm repo add rhdh-agent https://maximilianopizarro.github.io/rhdh-agent-sandbox
 helm repo update
 export MODEL_API_KEY=$(oc whoami -t)
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.1.11 \
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.0 \
   -n "$(oc project -q)" \
   --set secrets.modelApiKey="$MODEL_API_KEY" \
-  --set rhdh.global.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --timeout 20m --wait=false
 ```
+
+Or from a git clone of tag `v0.2.0`:
+
+```bash
+export MODEL_API_KEY=$(oc whoami -t)
+helm dependency update
+helm upgrade --install rhdh-agent . -n "$(oc project -q)" \
+  --set secrets.modelApiKey="$MODEL_API_KEY" \
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --timeout 20m --wait=false
+```
+
+OpenShift Console **Helm** form: set **Cluster Router Base** (required), OpenShift token, and LiteMaaS key. Leave Git revision empty to pin `v0.2.0`.
 
 ## Verify
 
 ```bash
-oc get pods -l app.kubernetes.io/part-of=rhdh-agent-sandbox
-oc get route -l app.kubernetes.io/part-of=rhdh-agent-sandbox
 oc wait --for=condition=available deploy/rhdh-agent-developer-hub -n "$(oc project -q)" --timeout=600s
+oc wait --for=condition=Ready inferenceservice/local-cpu -n "$(oc project -q)" --timeout=600s
 ```
 
-Open the Developer Hub route and sign in as **Guest**.
+Open the Developer Hub route and sign in as **Guest**. Intelligent Assistant is at `/intelligent-assistant`. The default model is **local-cpu**.
 
 ## Next steps
 
-- Hub → **Create** → **Deploy Agent (Golden Path)**
-- DevSpaces workspaces start **stopped** — open from Dev Spaces after Create
+- Hub → **Create** → **Deploy CPU model (OpenShift AI)** or **Deploy Agent (Golden Path)**
+- DevSpaces workspaces are created **stopped** — start from Dev Spaces after Create
+- Open the new Component → **Topology** and **Documentation**
 
 ## Reinstall from zero
 
-`helm uninstall` runs a pre-delete hook (0.1.4+) that cleans Golden Path leftovers and chart PVCs.
+`helm uninstall` runs a **pre-delete hook** that removes Golden Path workloads, pending catalog ConfigMaps, and chart PVCs (keeps `litemaas-credentials`).
 
 ```bash
 helm uninstall rhdh-agent -n "$(oc project -q)"
+oc delete pvc data-rhdh-agent-sandbox-postgresql-0 --ignore-not-found
+oc delete pvc -l app.kubernetes.io/name=developer-hub --ignore-not-found
 helm repo update
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.1.11 \
+export MODEL_API_KEY=$(oc whoami -t)
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.0 \
   -n "$(oc project -q)" \
-  --set secrets.modelApiKey="$(oc whoami -t)" \
-  --set rhdh.global.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com
+  --set secrets.modelApiKey="$MODEL_API_KEY" \
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --timeout 20m --wait=false
 ```

@@ -26,7 +26,6 @@ spec:
       action: catalog:remove-entity
       input:
         kind: Component
-        namespace: default
         name: ${{ parameters.name }}
   output:
     text:

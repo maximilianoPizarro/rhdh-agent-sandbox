@@ -178,7 +178,7 @@ Init container `install-dynamic-plugins` must pull from `ghcr.io/redhat-develope
 oc logs deploy/rhdh-agent-developer-hub -c install-dynamic-plugins | grep -iE 'mcp-chat|mcp-actions|Successfully installed|ERROR|denied'
 ```
 
-Confirm the tag matches RHDH 1.10 / Backstage `1.49.4` (`bs_1.49.4__…`) and the cluster can reach ghcr.io.
+Confirm the tag matches RHDH 2.1 / Backstage `1.54.9` (`bs_1.54.9__…`) and the cluster can reach ghcr.io. Chart 0.1.11 used `bs_1.49.4`.
 
 ## Stale secret keys after upgrade
 

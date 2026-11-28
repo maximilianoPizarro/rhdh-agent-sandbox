@@ -15,12 +15,12 @@ Interactive walkthrough: **[Building Agentic AI in a Developer Sandbox](https://
 
 | Component | Description |
 |---|---|
-| **Red Hat Developer Hub** (RHDH 1.10) | Backstage portal with Guest + GitHub login, Lightspeed, MCP Chat, TechDocs, Kubernetes plugin |
-| **LiteLLM Proxy** | OpenAI-compatible gateway to Sandbox shared models (**Granite**, **Qwen3**) |
-| **OpenShift + Kubernetes MCP** | Namespace-scoped tools for Lightspeed / MCP Chat (ClusterIP) |
+| **Red Hat Developer Hub** (RHDH 2.1) | Backstage portal with Guest + GitHub login, Intelligent Assistant, TechDocs, Scorecard, Kubernetes plugin |
+| **LiteLLM Proxy** | OpenAI-compatible gateway. Default model is the in-namespace **local-cpu** InferenceService (llama.cpp). Optional LiteMaaS for tool calling |
+| **OpenShift + Kubernetes MCP** | Namespace-scoped tools (ClusterIP). Not wired into Intelligent Assistant by default; the 0.5B CPU model stalls chat when MCP is on |
 | **Backstage MCP Actions** | Software Catalog + TechDocs tools on Hub Route `/api/mcp-actions/v1` |
 | **Agent Applier** | Catalog-driven BuildConfig + Deployments; Golden Path generates real LangGraph / LangChain.js / LangChain4j agents |
-| **Golden Path Templates** | Deploy Agent (scaffold+build+deploy), DevSpaces AI Workspace, AI Service with MCP |
+| **Golden Path Templates** | Deploy Agent, DevSpaces AI Workspace, AI Service with MCP, Deploy / Remove CPU model |
 | **DevSpaces + Continue** | Preinstalled Continue → LiteLLM; optional Hub MCP from the IDE |
 | **OpenClaw (optional)** | Provisioned from sandbox.redhat.com (separate `*-claw` ns); wire Hub MCP via Claw CR |
 
@@ -100,11 +100,11 @@ Full form: [`values.yaml`](values.yaml) + [`values.schema.json`](values.schema.j
 ## Architecture (summary)
 
 ```text
-Hub Guest ──► Developer Hub (Lightspeed / MCP Chat / Catalog / Scaffolder)
+Hub Guest ──► Developer Hub (Intelligent Assistant / Catalog / Scaffolder)
                  │
-                 ├─► LiteLLM ──► sandbox-shared-models (Granite/Qwen chat)
-                 ├─► LiteMaaS Qwen (tool calling demos)
-                 └─► ClusterIP OpenShift/K8s MCP
+                 ├─► LiteLLM ──► local-cpu InferenceService (llama.cpp)
+                 ├─► LiteMaaS Qwen (optional tool calling)
+                 └─► ClusterIP OpenShift/K8s MCP (not attached to the assistant by default)
 
 Sandbox user ──► DevSpaces Che Code + Continue ──► LiteLLM Route
                  └─► Hub Route MCP Actions (catalog/TechDocs)
@@ -153,21 +153,13 @@ OpenClaw is **not** a Developer Hub plugin. Wire Hub MCP from the Claw custom re
 
 ## Uninstall / reinstall
 
-Prefer **upgrade in place** (preserves secrets and Postgres data):
+**Chart 0.2.0 (RHDH 2.1) needs a fresh install** if the namespace still has a 0.1.x release. Embedded PostgreSQL is 18 and cannot reuse the 1.10 PostgreSQL 15 volume. Back up Secret `litemaas-credentials`, uninstall, delete leftover chart PVCs, then install. Details: [Upgrade to 0.2.0](https://maximilianopizarro.github.io/rhdh-agent-sandbox/upgrade-0.2.0/). The frozen 1.10 line stays at [v0.1.11](https://github.com/maximilianoPizarro/rhdh-agent-sandbox/releases/tag/v0.1.11).
 
 ```bash
-helm upgrade --install rhdh-agent . -n "$(oc project -q)" \
-  --set secrets.modelApiKey="$(oc whoami -t)" \
-  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
-  --timeout 20m --wait=false
-```
-
-To uninstall and install **from zero**:
-
-```bash
+oc get secret litemaas-credentials -o yaml > /tmp/litemaas-backup.yaml || true
 helm uninstall rhdh-agent -n "$(oc project -q)"
-# Postgres PVC is kept by the RHDH subchart; delete it or Hub 503s on a new password
 oc delete pvc data-rhdh-agent-sandbox-postgresql-0 --ignore-not-found
+oc delete pvc -l app.kubernetes.io/name=developer-hub --ignore-not-found
 helm dependency update
 helm upgrade --install rhdh-agent . -n "$(oc project -q)" \
   --set secrets.modelApiKey="$(oc whoami -t)" \

@@ -1348,6 +1348,139 @@ data:
             return "error"
         return action
 
+    def registered_managed_model_names():
+        """Names still present in the registered-catalog ConfigMap.
+        Remove drops that key before the catalog API catches up, and a leftover
+        pending ConfigMap would register the Component again on the next poll.
+        """
+        code, body = k8s("GET", f"/api/v1/namespaces/{NS}/configmaps/{REGISTERED_CM}")
+        if code == 404:
+            return set(), None
+        if code != 200:
+            return None, f"registered catalog HTTP {code} {_k8s_err(body)}"
+        names = set()
+        for key, doc in (body.get("data") or {}).items():
+            if not key.startswith("component-") or not key.endswith(".yaml"):
+                continue
+            text = doc or ""
+            if "rhdh-agent-sandbox.io/managed-model" not in text:
+                continue
+            if not re.search(r'managed-model:\s*["\']?true["\']?', text):
+                continue
+            names.add(key[len("component-"):-len(".yaml")])
+        return names, None
+
+    def catalog_request(method, path, body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        headers = {
+            "Authorization": f"Bearer {TOKEN}",
+            "Accept": "application/json",
+        }
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(f"{CATALOG}{path}", data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read().decode() or "{}"
+                return resp.status, json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode() if e.fp else ""
+            try:
+                payload = json.loads(raw) if raw else {}
+            except Exception:
+                payload = {"message": raw[:300]}
+            return e.code, payload
+        except Exception as exc:
+            return 0, {"message": str(exc)}
+
+    def delete_catalog_component(name):
+        code, body = catalog_request(
+            "GET",
+            f"/api/catalog/entities/by-name/component/default/{urllib.parse.quote(name)}",
+        )
+        if code == 404:
+            return
+        if code != 200:
+            log("WARN", "catalog_component_lookup_failed", name=name, status=code)
+            return
+        uid = ((body.get("metadata") or {}).get("uid"))
+        if not uid:
+            return
+        dcode, dbody = catalog_request(
+            "DELETE",
+            f"/api/catalog/entities/by-uid/{urllib.parse.quote(uid)}",
+        )
+        if dcode not in (200, 202, 204, 404):
+            log("WARN", "catalog_component_delete_failed", name=name, status=dcode, body=str(dbody)[:200])
+        else:
+            log("INFO", "catalog_component_deleted", name=name)
+
+    def delete_model_runtime(name):
+        failed = False
+        for path in (
+            f"/api/v1/namespaces/{NS}/configmaps/pending-{name}",
+            f"/api/v1/namespaces/{NS}/configmaps/pending-entity-{name}",
+            f"/apis/serving.kserve.io/v1beta1/namespaces/{NS}/inferenceservices/{name}",
+            f"/apis/serving.kserve.io/v1alpha1/namespaces/{NS}/servingruntimes/{name}-runtime",
+            f"/apis/route.openshift.io/v1/namespaces/{NS}/routes/{name}",
+            f"/apis/apps/v1/namespaces/{NS}/deployments/{name}-predictor",
+            f"/api/v1/namespaces/{NS}/services/{name}-predictor",
+        ):
+            c, resp = k8s("DELETE", path)
+            if c not in (200, 202, 404):
+                log("ERROR", "model_prune_delete_failed", name=name, path=path, status=c, body=_k8s_err(resp))
+                failed = True
+                break
+        if not failed:
+            delete_catalog_component(name)
+        return not failed
+
+    def prune_managed_models(desired_names):
+        """Delete Golden Path models missing from the registered catalog ConfigMap.
+        Skips the chart model (local-cpu) and anything without managed-model=true.
+        Pending ConfigMaps go first so process_pending cannot recreate the entity.
+        """
+        code, body = k8s(
+            "GET",
+            f"/apis/serving.kserve.io/v1beta1/namespaces/{NS}/inferenceservices",
+        )
+        if code != 200:
+            log("WARN", "model_prune_list_failed", status=code, body=_k8s_err(body))
+            return 0
+        removed = 0
+        for item in body.get("items") or []:
+            meta = item.get("metadata") or {}
+            name = meta.get("name")
+            labels = meta.get("labels") or {}
+            if not name or name in desired_names or name == "local-cpu":
+                continue
+            if labels.get("rhdh-agent-sandbox.io/managed-model") != "true":
+                continue
+            if delete_model_runtime(name):
+                log("INFO", "model_pruned", name=name)
+                removed += 1
+        rcode, rbody = k8s(
+            "GET",
+            f"/apis/serving.kserve.io/v1alpha1/namespaces/{NS}/servingruntimes",
+        )
+        if rcode != 200:
+            return removed
+        for item in rbody.get("items") or []:
+            meta = item.get("metadata") or {}
+            rname = meta.get("name") or ""
+            labels = meta.get("labels") or {}
+            if not rname.endswith("-runtime"):
+                continue
+            name = rname[: -len("-runtime")]
+            if not name or name in desired_names or name == "local-cpu":
+                continue
+            if labels.get("rhdh-agent-sandbox.io/managed-model") != "true":
+                continue
+            if delete_model_runtime(name):
+                log("INFO", "model_pruned", name=name)
+                removed += 1
+        return removed
+
     def ensure_devworkspace(entity):
         meta = entity.get("metadata", {})
         ann = meta.get("annotations") or {}
@@ -1584,6 +1717,12 @@ data:
 
     while True:
         cycle_started = time.monotonic()
+        model_pruned = 0
+        desired_models, model_cm_err = registered_managed_model_names()
+        if model_cm_err is None:
+            model_pruned = prune_managed_models(desired_models)
+        else:
+            log("WARN", "model_prune_skipped", error=model_cm_err)
         pending_reg, pending_err = process_pending_catalog_entities()
         agents, err = catalog_agents()
         dws, err_dw = catalog_devworkspaces()
@@ -1655,6 +1794,23 @@ data:
                 name = (ent.get("metadata") or {}).get("name", "?")
                 log("ERROR", "ensure_ai_service_error", name=name, error=repr(exc))
 
+        if model_cm_err is None:
+            kept_models = []
+            for ent in models:
+                name = (ent.get("metadata") or {}).get("name")
+                ann = (ent.get("metadata") or {}).get("annotations") or {}
+                if (
+                    name
+                    and name not in desired_models
+                    and name != "local-cpu"
+                    and ann.get("rhdh-agent-sandbox.io/managed-model") == "true"
+                ):
+                    delete_catalog_component(name)
+                    continue
+                kept_models.append(ent)
+            models = kept_models
+            STATE["models_seen"] = len(models)
+
         model_created = model_updated = model_unchanged = model_errors = model_skipped = 0
         for ent in models:
             try:
@@ -1704,6 +1860,7 @@ data:
             model_unchanged=model_unchanged,
             model_errors=model_errors,
             model_skipped=model_skipped,
+            model_pruned=model_pruned,
             duration_ms=ms,
             catalog_ok=(err is None and err_dw is None and err_ai is None and err_model is None),
         )

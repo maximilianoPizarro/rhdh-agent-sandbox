@@ -35,9 +35,13 @@ annotations:
     - kind: added
       description: Chart-managed CPU InferenceService (local-cpu) wired to LiteLLM and Intelligent Assistant
     - kind: added
-      description: Hub branding parameters (title, logo, theme colors) and Scorecard plugins
+      description: Golden Paths to deploy and remove an extra CPU model sized for the Sandbox quota
+    - kind: added
+      description: Hub branding parameters (title, logo, theme colors) and Scorecard filecheck
     - kind: fixed
       description: Kubernetes MCP uses public openshift-mcp-server image (or can be disabled)
+    - kind: fixed
+      description: Agent-applier deletes managed CPU models removed from the registered catalog and leaves local-cpu in place
   artifacthub.io/links: |
     - name: Documentation
       url: https://maximilianopizarro.github.io/rhdh-agent-sandbox
