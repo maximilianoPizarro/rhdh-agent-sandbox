@@ -278,7 +278,7 @@
   <main class="pf-v6-c-page__main" id="main-content">
     <section class="pf-v6-c-page__main-section">
       <div class="pf-v6-c-content">
-        <p>Three self-service templates ship with this chart:</p>
+        <p>Self-service templates ship with this chart:</p>
 
 <h2 id="deploy-agent">Deploy Agent</h2>
 
@@ -299,6 +299,12 @@
 <h2 id="ai-service-with-mcp-wiring">AI Service with MCP wiring</h2>
 
 <p>Deploys a small HTTP service with <code class="language-plaintext highlighter-rouge">/mcp/smoke</code> calling Kubernetes + OpenShift MCP.</p>
+
+<h2 id="deploy-cpu-model--remove-cpu-model">Deploy CPU model / Remove CPU model</h2>
+
+<p>Creates one extra llama.cpp InferenceService besides the chart model <code class="language-plaintext highlighter-rouge">local-cpu</code>. The form lists GGUF files that fit a 1Gi emptyDir, 1 CPU, and 2Gi/3Gi memory, and a disabled list of files that do not. Sandbox GPU quota is 0.</p>
+
+<p>Remove drops that model from the registered catalog. The agent-applier then deletes the InferenceService, ServingRuntime, route, and catalog component. <code class="language-plaintext highlighter-rouge">local-cpu</code> stays.</p>
 
 <p><img src="/rhdh-agent-sandbox/assets/diagrams/golden-path-deploy-agent.png" alt="Deploy Agent" /></p>
 

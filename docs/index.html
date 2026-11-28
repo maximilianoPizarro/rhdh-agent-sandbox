@@ -293,7 +293,7 @@
 
 <p><img src="/rhdh-agent-sandbox/assets/diagrams/install-one-command.png" alt="Install overview" /></p>
 
-<p>This demo deploys <strong>Red Hat Developer Hub 1.10</strong> with Lightspeed, LiteLLM, MCP tools, Golden Paths, and DevSpaces AI on <strong>OpenShift Developer Sandbox</strong>.</p>
+<p>This demo deploys <strong>Red Hat Developer Hub 2.1</strong> (chart 0.2.0) with Intelligent Assistant, an in-namespace CPU model, LiteLLM, Golden Paths, and DevSpaces AI on <strong>OpenShift Developer Sandbox</strong>. Chart 0.1.11 remains the frozen RHDH 1.10.3 line.</p>
 
 <h2 id="who-is-this-for">Who is this for?</h2>
 
@@ -307,7 +307,7 @@
   <tbody>
     <tr>
       <td><strong>Hub Guest</strong></td>
-      <td>Browse catalog, run Golden Paths, use Lightspeed and MCP Chat — no OpenShift token</td>
+      <td>Browse catalog, run Golden Paths, use Intelligent Assistant — no OpenShift token</td>
     </tr>
     <tr>
       <td><strong>Sandbox user (<code class="language-plaintext highlighter-rouge">oc</code>)</strong></td>
@@ -319,10 +319,10 @@
 <h2 id="what-you-get">What you get</h2>
 
 <ul>
-  <li><strong>Developer Hub</strong> — catalog, scaffolder, TechDocs, Topology, Lightspeed</li>
-  <li><strong>LiteLLM</strong> — Granite, Qwen, LiteMaaS Qwen (tool calling)</li>
-  <li><strong>MCP servers</strong> — OpenShift + Kubernetes (namespace-scoped)</li>
-  <li><strong>Golden Paths</strong> — Deploy Agent, DevSpaces AI, AI Service with MCP wiring</li>
+  <li><strong>Developer Hub 2.1</strong> — catalog, scaffolder, TechDocs, Topology, Scorecard, Intelligent Assistant</li>
+  <li><strong>local-cpu</strong> — llama.cpp InferenceService in the namespace, exposed through LiteLLM</li>
+  <li><strong>LiteLLM</strong> — default alias <code class="language-plaintext highlighter-rouge">local-cpu</code>; optional LiteMaaS for tool calling</li>
+  <li><strong>Golden Paths</strong> — Deploy Agent, DevSpaces AI, AI Service, Deploy / Remove CPU model</li>
 </ul>
 
 <h2 id="recommended-path">Recommended path</h2>
