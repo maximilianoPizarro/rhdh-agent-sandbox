@@ -314,6 +314,8 @@ rhdh:
         limits:
           cpu: 1000m
           memory: 2Gi
+  deploymentAnnotations:
+    app.openshift.io/custom-icon: "https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png"
   podAnnotations:
     app.openshift.io/custom-icon: "https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png"
   resources:

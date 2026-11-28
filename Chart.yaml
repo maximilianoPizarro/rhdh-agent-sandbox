@@ -5,7 +5,7 @@ type: application
 version: 0.2.0
 appVersion: "2.1.0"
 kubeVersion: ">=1.25.0-0"
-icon: https://raw.githubusercontent.com/maximilianopizarro/rhdh-agent-sandbox/main/docs/assets/icon.png
+icon: https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png
 home: https://maximilianopizarro.github.io/rhdh-agent-sandbox
 keywords:
   - openshift
