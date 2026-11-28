@@ -39,6 +39,8 @@ hub:
 
 # Parent-chart only (not passed to rhdh subchart schema).
 # Wire MCP into LCORE only with a tool-capable model; local-cpu 0.5B stalls/breaks chat UI.
+# When true: LCS gets mcp_servers URLs AND appConfig intelligent-assistant.mcpServers must list them
+# (default below is empty so the UI does not show "Server has no URL" / Failed).
 assistant:
   mcpInCore: false
 
@@ -435,9 +437,10 @@ rhdh:
         - id: vllm/litemaas-qwen
           url: http://rhdh-agent-sandbox-litellm:4000/v1
           model: litemaas-qwen
-      mcpServers:
-        - name: mcp-integration-tools
-          token: ${MCP_TOKEN}
+      # Empty while assistant.mcpInCore=false (LCS mcp_servers: []). Re-add with mcpInCore=true:
+      # - name: mcp-integration-tools
+      #   token: ${MCP_TOKEN}
+      mcpServers: []
   extraEnv:
     - name: MCP_TOKEN
       valueFrom:

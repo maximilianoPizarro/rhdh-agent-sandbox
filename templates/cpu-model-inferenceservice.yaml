@@ -11,6 +11,7 @@ metadata:
   labels:
     {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
     app.kubernetes.io/component: cpu-model
+    backstage.io/kubernetes-id: {{ $name | quote }}
     opendatahub.io/dashboard: "true"
     networking.kserve.io/visibility: exposed
   annotations:

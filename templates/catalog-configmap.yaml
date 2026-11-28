@@ -39,7 +39,8 @@ data:
   template-remove-cpu-model.yaml: |
 {{ .Files.Get "files/catalog/template-remove-cpu-model.yaml" | indent 4 }}
   local-cpu-model.yaml: |
-{{ .Files.Get "files/catalog/local-cpu-model.yaml" | indent 4 }}
+{{- $localCpu := .Files.Get "files/catalog/local-cpu-model.yaml" | replace "__RELEASE_NAMESPACE__" .Release.Namespace }}
+{{ $localCpu | indent 4 }}
   system.yaml: |
 {{ .Files.Get "files/catalog/system.yaml" | indent 4 }}
   locations.yaml: |

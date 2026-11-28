@@ -35,10 +35,11 @@ Chart template: `templates/hub-egress-networkpolicy.yaml`.
 
 ## Intelligent Assistant UI opens but chat never answers
 
-With `local-cpu` (tiny GGUF), LCORE MCP tool listing overwhelms the model and the UI stream stalls or dies (`Exceeded maximum output retries`). Default chart sets `assistant.mcpInCore: false` so chat works. Re-enable MCP in LCORE only with a tool-capable model:
+With `local-cpu` (tiny GGUF), LCORE MCP tool listing overwhelms the model and the UI stream stalls or dies (`Exceeded maximum output retries`). Default chart sets `assistant.mcpInCore: false` and empty `intelligent-assistant.mcpServers` so chat works and the UI does not show **mcp-integration-tools Failed / Server has no URL**. Re-enable MCP in LCORE only with a tool-capable model (both flags together):
 
 ```bash
-helm upgrade ... --set assistant.mcpInCore=true
+helm upgrade ... --set assistant.mcpInCore=true \
+  --set-json 'rhdh.upstream.backstage.appConfig.intelligent-assistant.mcpServers=[{"name":"mcp-integration-tools","token":"${MCP_TOKEN}"}]'
 ```
 
 ## Lightspeed chat empty / “Error while processing query”
