@@ -35,17 +35,21 @@ entries:
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 2.1.0
-    created: "2026-11-28T23:38:51.884168526Z"
+    created: "2026-11-30T21:35:30.19129591Z"
     dependencies:
     - alias: rhdh
       condition: rhdh.enabled
       name: redhat-developer-hub
       repository: https://charts.openshift.io/
       version: 2.1.0
+    - condition: auth.keycloak.enabled
+      name: rhbk-neuroface
+      repository: https://maximilianopizarro.github.io/rhbk-biometric-flow/
+      version: 1.0.0
     description: Agent-friendly Red Hat Developer Hub on OpenShift Developer Sandbox
       with Intelligent Assistant, LiteLLM, MCP tools, CPU InferenceService, and DevSpaces
       AI workflows
-    digest: a27967b9be2478dff8dc5c55ad2dab6917ec38e1285c4c9de80cadc49668f4ad
+    digest: a09ee9e752293a257bad3b1f05b0d37327964777bbf70b4df58778d703fba354
     home: https://maximilianopizarro.github.io/rhdh-agent-sandbox
     icon: https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png
     keywords:
@@ -94,7 +98,7 @@ entries:
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 1.10.3
-    created: "2026-11-28T23:38:51.868480391Z"
+    created: "2026-11-30T21:35:30.172335872Z"
     dependencies:
     - alias: rhdh
       condition: rhdh.enabled
@@ -127,4 +131,4 @@ entries:
     urls:
     - https://maximilianopizarro.github.io/rhdh-agent-sandbox/rhdh-agent-sandbox-0.1.11.tgz
     version: 0.1.11
-generated: "2026-11-28T23:38:51.844208023Z"
+generated: "2026-11-30T21:35:30.146915072Z"
