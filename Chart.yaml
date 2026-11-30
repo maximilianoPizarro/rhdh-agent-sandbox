@@ -2,7 +2,7 @@ apiVersion: v2
 name: rhdh-agent-sandbox
 description: Agent-friendly Red Hat Developer Hub on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP tools, CPU InferenceService, and DevSpaces AI workflows
 type: application
-version: 0.2.0
+version: 0.2.1
 appVersion: "2.1.0"
 kubeVersion: ">=1.25.0-0"
 icon: https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png
@@ -30,18 +30,18 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
+    - kind: added
+      description: Optional Keycloak biometric login stays off unless auth.keycloak.enabled is true
+    - kind: added
+      description: MCP Actions plus catalog and TechDocs tools for Intelligent Assistant
+    - kind: added
+      description: Golden-path templates select a catalog model and include a default agent specification
+    - kind: added
+      description: Deploy CPU model registers a LiteLLM alias the agents can call
+    - kind: added
+      description: Catalog components for public Devfile repositories with Open in Dev Spaces
     - kind: changed
-      description: Upgrade to Red Hat Developer Hub 2.1 (Intelligent Assistant) and Helm values remap
-    - kind: added
-      description: Chart-managed CPU InferenceService (local-cpu) wired to LiteLLM and Intelligent Assistant
-    - kind: added
-      description: Golden Paths to deploy and remove an extra CPU model sized for the Sandbox quota
-    - kind: added
-      description: Hub branding parameters (title, logo, theme colors) and Scorecard filecheck
-    - kind: fixed
-      description: Kubernetes MCP uses public openshift-mcp-server image (or can be disabled)
-    - kind: fixed
-      description: Agent-applier deletes managed CPU models removed from the registered catalog and leaves local-cpu in place
+      description: Official Developer Hub icon on the chart and the Hub deployment
   artifacthub.io/links: |
     - name: Documentation
       url: https://maximilianopizarro.github.io/rhdh-agent-sandbox
