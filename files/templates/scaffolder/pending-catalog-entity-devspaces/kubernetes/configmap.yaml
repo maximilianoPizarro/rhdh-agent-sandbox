@@ -36,3 +36,5 @@ data:
       lifecycle: experimental
       owner: ${{ values.owner }}
       system: agent-sandbox
+      dependsOn:
+        - component:default/${{ values.model }}

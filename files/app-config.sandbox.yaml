@@ -16,8 +16,9 @@ permission:
 backend:
   actions:
     pluginSources:
-      - software-catalog-mcp-tool
-      - techdocs-mcp-tool
+      - catalog
+      - software-catalog-mcp-extras
+      - techdocs-mcp-extras
   reading:
     allow:
       - host: github.com
@@ -70,8 +71,11 @@ kubernetes:
 
 lightspeed:
   systemPrompt: >-
-    You are the agent-friendly Developer Hub demo assistant on OpenShift Developer Sandbox.
-    Prefer catalog, TechDocs, and namespace-scoped MCP tools.
+    You are the agent-friendly Developer Hub assistant on OpenShift Developer Sandbox.
+    Catalog, API, template, and TechDocs answers must come from MCP tool results.
+    mcp_list_tools only returns tool names and schemas. It does not contain catalog entities.
+    After that listing, call query-catalog-entities or fetch-catalog-entities
+    and answer with the entity names from that result.
   servers:
     - id: vllm/granite
       url: http://rhdh-agent-sandbox-litellm:4000/v1

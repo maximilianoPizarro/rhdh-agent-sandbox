@@ -4,8 +4,10 @@ metadata:
   name: deploy-agent
   title: Deploy Agent (Golden Path)
   description: >
-    Generate a real LangGraph / LangChain.js / LangChain4j agent from your specification,
-    then BuildConfig-compile and deploy it in the namespace (no git push required).
+    Generate a real LangGraph / LangChain.js / LangChain4j agent from the specification
+    below, then BuildConfig-compile and deploy it in the namespace (no git push required).
+    The model list is the catalog: local-cpu ships with this project, and Deploy CPU model
+    adds any extra model you have already deployed.
   tags:
     - golden-path
     - agent
@@ -18,7 +20,7 @@ spec:
   type: service
   parameters:
     - title: Agent identity
-      required: [name, owner, language, agentSpec]
+      required: [name, owner, language, agentSpec, model]
       properties:
         name:
           title: Agent name
@@ -58,16 +60,29 @@ spec:
             - "rag-agent — docs search + lifecycle"
         agentSpec:
           title: Agent specification
-          description: >
-            Natural-language system prompt. Colons, lists, and quotes are allowed;
-            the template stores the value as a YAML block scalar.
+          description: System prompt stored on the component and copied into the generated agent. Edit it before you run the template.
           type: string
           ui:widget: textarea
+          default: >-
+            You are a namespace-scoped agent on OpenShift Developer Sandbox.
+            Use the catalog model selected for this deployment. Stay inside this namespace.
+            When asked about the cluster, list or get resources before suggesting a change and state the risk.
+            Use only the tools enabled for this agent type. Answer in the user's language.
+            Do not invent resource names, versions, or CVEs.
         model:
-          title: LiteLLM model
+          title: Model
+          description: >
+            Catalog model this agent calls through LiteLLM. local-cpu is deployed with the
+            chart. Run Deploy CPU model first to add another model to this list.
           type: string
-          default: granite
-          enum: [granite, qwen3, litemaas-qwen]
+          default: component:default/local-cpu
+          ui:field: EntityPicker
+          ui:options:
+            defaultKind: Component
+            defaultNamespace: default
+            catalogFilter:
+              kind: Component
+              spec.type: model
   steps:
     - id: map-framework
       name: Resolve framework from language
@@ -77,7 +92,7 @@ spec:
           language=${{ parameters.language }}
           framework=${{ parameters.language === 'python' and 'langgraph' or parameters.language === 'nodejs' and 'langchain-js' or 'langchain4j' }}
           agentType=${{ parameters.agentType }}
-          model=${{ parameters.model }}
+          model=${{ parameters.model | parseEntityRef | pick('name') }}
     - id: fetch
       name: Generate framework source
       action: fetch:template
@@ -89,7 +104,7 @@ spec:
           language: ${{ parameters.language }}
           agentType: ${{ parameters.agentType }}
           agentSpec: ${{ parameters.agentSpec }}
-          model: ${{ parameters.model }}
+          model: ${{ parameters.model | parseEntityRef | pick('name') }}
           framework: "${{ parameters.language === 'python' and 'langgraph' or parameters.language === 'nodejs' and 'langchain-js' or 'langchain4j' }}"
     - id: register
       name: Register Component (catalog:register-entity)
@@ -102,7 +117,7 @@ spec:
           language: ${{ parameters.language }}
           agentType: ${{ parameters.agentType }}
           agentSpec: ${{ parameters.agentSpec }}
-          model: ${{ parameters.model }}
+          model: ${{ parameters.model | parseEntityRef | pick('name') }}
           description: ${{ parameters.agentSpec }}
           framework: "${{ parameters.language === 'python' and 'langgraph' or parameters.language === 'nodejs' and 'langchain-js' or 'langchain4j' }}"
     - id: apply-register
@@ -128,7 +143,7 @@ spec:
       - title: Agent scaffolding complete
         content: |
           Framework source generated for **${{ parameters.language }}**.
-          Model: ${{ parameters.model }}
+          Model: ${{ parameters.model | parseEntityRef | pick('name') }}
           Type: ${{ parameters.agentType }}
 
           Watch Tekton:

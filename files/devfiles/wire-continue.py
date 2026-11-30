@@ -403,15 +403,17 @@ def main() -> int:
         )
         return 0
 
-    default_model = os.environ.get("CONTINUE_DEFAULT_MODEL") or "granite"
+    default_model = os.environ.get("CONTINUE_DEFAULT_MODEL") or "local-cpu"
     lang = os.environ.get("AGENT_LANGUAGE") or "python"
     _copy_skeleton(lang)
 
     models = [
-        ("Granite (LiteLLM)", "granite", "[chat, edit, apply, autocomplete]"),
-        ("Qwen3 (LiteLLM)", "qwen3", "[chat, edit, apply]"),
+        ("Local CPU (this project)", "local-cpu", "[chat, edit, apply]"),
         ("LiteMaaS Qwen (LiteLLM)", "litemaas-qwen", "[chat, edit, apply]"),
+        ("DeepSeek R1 Qwen 14B (MaaS)", "deepseek-r1-qwen-14b", "[chat, edit, apply]"),
     ]
+    if default_model not in {item[1] for item in models}:
+        models.insert(0, (f"{default_model} (deployed model)", default_model, "[chat, edit, apply]"))
     models.sort(key=lambda item: 0 if item[1] == default_model else 1)
 
     lines = [
@@ -481,11 +483,11 @@ def main() -> int:
     (proj / "config.json").write_text(
         "{\n"
         '  "models": [\n'
-        '    {"title": "Granite (LiteLLM)", "provider": "openai", "model": "granite",'
-        ' "apiBase": "${LITELLM_API_BASE}", "apiKey": "${LITELLM_API_KEY}"},\n'
-        '    {"title": "Qwen3 (LiteLLM)", "provider": "openai", "model": "qwen3",'
+        '    {"title": "Local CPU (this project)", "provider": "openai", "model": "local-cpu",'
         ' "apiBase": "${LITELLM_API_BASE}", "apiKey": "${LITELLM_API_KEY}"},\n'
         '    {"title": "LiteMaaS Qwen (LiteLLM)", "provider": "openai", "model": "litemaas-qwen",'
+        ' "apiBase": "${LITELLM_API_BASE}", "apiKey": "${LITELLM_API_KEY}"},\n'
+        '    {"title": "DeepSeek R1 Qwen 14B (MaaS)", "provider": "openai", "model": "deepseek-r1-qwen-14b",'
         ' "apiBase": "${LITELLM_API_BASE}", "apiKey": "${LITELLM_API_KEY}"}\n'
         "  ]\n"
         "}\n",

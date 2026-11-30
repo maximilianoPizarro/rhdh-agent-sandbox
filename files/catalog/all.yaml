@@ -15,6 +15,7 @@ spec:
     - ./groups.yaml
     - ./keycloak-user.yaml
     - ./local-cpu-model.yaml
+    - ./github-devfiles.yaml
     - ./template-devspaces-workspace.yaml
     - ./template-ai-service.yaml
     - ./template-deploy-agent.yaml

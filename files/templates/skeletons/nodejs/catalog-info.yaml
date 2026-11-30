@@ -8,6 +8,8 @@ metadata:
     - nodejs
     - ai
     - devspaces
+  annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
 spec:
   type: service
   lifecycle: experimental

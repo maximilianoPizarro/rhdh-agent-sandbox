@@ -131,6 +131,7 @@ data:
       providesApis:
         - api:default/${{ values.name }}-agent
       dependsOn:
+        - component:default/${{ values.model }}
         - api:default/openshift-mcp-server
         - api:default/kubernetes-mcp-server
         - api:default/rhdh-mcp-actions

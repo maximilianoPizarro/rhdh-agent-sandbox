@@ -38,11 +38,10 @@ hub:
     mcpChat: false
 
 # Parent-chart only (not passed to rhdh subchart schema).
-# Wire MCP into LCORE only with a tool-capable model; local-cpu 0.5B stalls/breaks chat UI.
-# When true: LCS gets mcp_servers URLs AND appConfig intelligent-assistant.mcpServers must list them
-# (default below is empty so the UI does not show "Server has no URL" / Failed).
+# local-cpu still drops tool params in LiteLLM. deepseek-r1-qwen-14b keeps them.
+# When true: LCS gets mcp_servers URLs AND appConfig intelligent-assistant.mcpServers must list them.
 assistant:
-  mcpInCore: false
+  mcpInCore: true
 
 # Optional Keycloak biometric login (chart rhbk-neuroface).
 # Default is off: Hub stays on Guest and permission.enabled stays false.
@@ -74,6 +73,9 @@ rhbk-neuroface:
     image:
       repository: registry.redhat.io/rhbk/keycloak-rhel9
       tag: "26.0"
+  biometric:
+    # Match score required to accept a face. 40 is looser than the chart default of 65.
+    confidenceThreshold: 40
   neuroface:
     chat:
       # Same in-namespace predictor Developer Hub uses (LiteLLM alias local-cpu).
@@ -131,6 +133,8 @@ secrets:
   modelApiKey: ""
   # LiteMaaS bearer for optional tool-calling model (litemaas-qwen)
   litemaasApiKey: ""
+  # Red Hat MaaS bearer for deepseek-r1-qwen-14b. Leave empty in git; set Secret maas-rhdp-credentials.
+  maasRhdpApiKey: ""
 
 litellm:
   enabled: true
@@ -166,9 +170,19 @@ litellm:
       apiKeyEnv: LITEMAAS_API_KEY
       supportsFunctionCalling: true
       dropTools: false
+    # Red Hat MaaS. Upstream model id includes the openai/ prefix.
+    - name: deepseek-r1-qwen-14b
+      modelId: openai/deepseek-r1-distill-qwen-14b
+      apiBase: https://maas-rhdp.apps.maas.redhatworkshops.io/v1
+      apiKeyEnv: MAAS_RHDP_API_KEY
+      supportsFunctionCalling: true
+      dropTools: false
   defaultModel: local-cpu
   litemaasSecret:
     name: litemaas-credentials
+    key: api-key
+  maasRhdpSecret:
+    name: maas-rhdp-credentials
     key: api-key
   postgres:
     enabled: false
@@ -331,6 +345,13 @@ rhdh:
         enabled: true
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-scorecard-backend-module-filecheck:bs_1.54.9__1.1.7!red-hat-developer-hub-backstage-plugin-scorecard-backend-module-filecheck
         enabled: true
+      # MCP Actions serves /api/mcp-actions/v1. Without it, Intelligent Assistant marks mcp-integration-tools Failed.
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-plugin-mcp-actions-backend:bs_1.54.9__0.2.1!backstage-plugin-mcp-actions-backend
+        enabled: true
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-software-catalog-mcp-extras:bs_1.54.9__0.2.5!red-hat-developer-hub-backstage-plugin-software-catalog-mcp-extras
+        enabled: true
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-techdocs-mcp-extras:bs_1.54.9__0.2.6!red-hat-developer-hub-backstage-plugin-techdocs-mcp-extras
+        enabled: true
       # Pin to last published OCI until CI pushes scaffolder-backend-module-catalog-register-0.2.0
       - package: oci://quay.io/maximilianopizarro/rhdh-agent-sandbox:scaffolder-backend-module-catalog-register-0.1.11!plugin
         enabled: true
@@ -419,6 +440,12 @@ rhdh:
             options:
               token: ${MCP_TOKEN}
               subject: mcp-clients
+      actions:
+        pluginSources:
+          # catalog publishes query-catalog-entities. extras adds fetch/register helpers.
+          - catalog
+          - software-catalog-mcp-extras
+          - techdocs-mcp-extras
       reading:
         allow:
           - host: github.com
@@ -434,6 +461,7 @@ rhdh:
               files:
                 readme: README.md
                 license: LICENSE
+                devfile: devfile.yaml
             schedule:
               frequency:
                 minutes: 30
@@ -474,20 +502,26 @@ rhdh:
               serviceAccountToken: ${K8S_CLUSTER_TOKEN}
     intelligent-assistant:
       systemPrompt: >-
-        You are the agent-friendly Developer Hub demo assistant on OpenShift Developer Sandbox.
-        Prefer catalog, TechDocs, and namespace-scoped MCP tools. Stay inside the user namespace.
-        When diagnosing cluster state, list/get before mutate and summarize risk.
+        You are the agent-friendly Developer Hub assistant on OpenShift Developer Sandbox.
+        Catalog, API, template, and TechDocs answers must come from MCP tool results.
+        mcp_list_tools only returns tool names and schemas. It does not contain catalog entities.
+        After that listing, call query-catalog-entities or fetch-catalog-entities
+        (kind Component unless the user asked for another kind) and answer with the entity
+        names from that result. Do not invent oc, terminal, or login steps for catalog questions.
+        Stay inside the user namespace. For cluster state, list or get before any change and summarize risk.
       servers:
+        - id: vllm/deepseek-r1-qwen-14b
+          url: http://rhdh-agent-sandbox-litellm:4000/v1
+          model: deepseek-r1-qwen-14b
         - id: vllm/local-cpu
           url: http://rhdh-agent-sandbox-litellm:4000/v1
           model: local-cpu
         - id: vllm/litemaas-qwen
           url: http://rhdh-agent-sandbox-litellm:4000/v1
           model: litemaas-qwen
-      # Empty while assistant.mcpInCore=false (LCS mcp_servers: []). Re-add with mcpInCore=true:
-      # - name: mcp-integration-tools
-      #   token: ${MCP_TOKEN}
-      mcpServers: []
+      mcpServers:
+        - name: mcp-integration-tools
+          token: ${MCP_TOKEN}
   extraEnv:
     - name: MCP_TOKEN
       valueFrom:

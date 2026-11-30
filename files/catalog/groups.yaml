@@ -9,4 +9,4 @@ spec:
   children: []
   members:
     - user:default/guest
-    - user:default/desarrollador
+    - user:default/__KEYCLOAK_USERNAME__

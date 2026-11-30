@@ -1,0 +1,181 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: github-devfiles
+  title: GitHub projects with Devfiles
+  description: >
+    Public repositories from maximilianoPizarro that ship a root devfile.yaml
+    and can be opened in OpenShift Dev Spaces from Developer Hub.
+  tags:
+    - devfile
+    - devspaces
+    - github
+  annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+spec:
+  owner: group:default/developers
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hello-openshell
+  title: Hello OpenShell
+  description: OpenShell with Podman locally, Dev Spaces on Developer Sandbox, and OpenShift AI.
+  tags:
+    - devfile
+    - devspaces
+    - openshift-ai
+  annotations:
+    github.com/project-slug: maximilianoPizarro/hello-openshell
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/hello-openshell/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/hello-openshell"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/hello-openshell
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/developers
+  system: github-devfiles
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: camel-k-devsandbox
+  title: Camel K on Developer Sandbox
+  description: Camel K workshop on Developer Sandbox with OpenShift Dev Spaces and Kaoto.
+  tags:
+    - devfile
+    - devspaces
+    - camel-k
+  annotations:
+    github.com/project-slug: maximilianoPizarro/camel-k-devsandbox
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/camel-k-devsandbox/tree/master/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/camel-k-devsandbox"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/camel-k-devsandbox
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/developers
+  system: github-devfiles
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: neuroface
+  title: NeuroFace
+  description: Facial recognition and object detection (FastAPI and Angular) packaged for Podman and OpenShift.
+  tags:
+    - devfile
+    - devspaces
+    - neuroface
+  annotations:
+    github.com/project-slug: maximilianoPizarro/neuroface
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/neuroface/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/neuroface"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/neuroface
+      title: GitHub
+      icon: github
+    - url: https://maximilianopizarro.github.io/neuroface/
+      title: Documentation
+      icon: docs
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/developers
+  system: github-devfiles
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: workshop-pipelines
+  title: OpenShift Pipelines workshop
+  description: OpenShift Pipelines workshop with a Helm chart example on Red Hat OpenShift.
+  tags:
+    - devfile
+    - devspaces
+    - pipelines
+  annotations:
+    github.com/project-slug: maximilianoPizarro/workshop-pipelines
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/workshop-pipelines/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/workshop-pipelines"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/workshop-pipelines
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/developers
+  system: github-devfiles
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: jhipster-devspace
+  title: JHipster on Dev Spaces
+  description: JHipster v8.1.0 monolithic application template on Red Hat OpenShift Dev Spaces.
+  tags:
+    - devfile
+    - devspaces
+    - jhipster
+  annotations:
+    github.com/project-slug: maximilianoPizarro/jhipster-devspace
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/jhipster-devspace/tree/master/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/jhipster-devspace"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/jhipster-devspace
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/developers
+  system: github-devfiles
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: pyhipster-devspace
+  title: PyHipster on Dev Spaces
+  description: PyHipster v0.0.9 monolithic application template on Red Hat OpenShift Dev Spaces.
+  tags:
+    - devfile
+    - devspaces
+    - pyhipster
+  annotations:
+    github.com/project-slug: maximilianoPizarro/pyhipster-devspace
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/pyhipster-devspace/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+  links:
+    - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/pyhipster-devspace"
+      title: Open in Dev Spaces
+      icon: dashboard
+    - url: https://github.com/maximilianoPizarro/pyhipster-devspace
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/developers
+  system: github-devfiles

@@ -4,8 +4,10 @@ metadata:
   name: ai-service-with-mcp
   title: AI Service with MCP wiring
   description: >
-    Register an AI service Component and deploy a small HTTP service that proves
-    OpenShift/Kubernetes MCP wiring (lists pods + monitors deployments via MCP).
+    Register an AI service Component and deploy a small HTTP service that calls the
+    selected catalog model through LiteLLM and proves OpenShift/Kubernetes MCP wiring
+    (lists pods and monitors deployments). local-cpu ships with this project.
+    Deploy CPU model adds more models to the picker.
   tags:
     - golden-path
     - ai
@@ -17,7 +19,7 @@ spec:
   type: service
   parameters:
     - title: Service details
-      required: [name, owner]
+      required: [name, owner, model]
       properties:
         name:
           title: Name
@@ -33,14 +35,28 @@ spec:
           ui:options:
             allowedKinds: [Group]
         model:
-          title: Default model via LiteLLM
+          title: Model
+          description: >
+            Catalog model this service calls through LiteLLM. local-cpu is deployed with
+            the chart. Run Deploy CPU model first to add another model to this list.
           type: string
-          default: granite
-          enum: [granite, qwen3, litemaas-qwen]
+          default: component:default/local-cpu
+          ui:field: EntityPicker
+          ui:options:
+            defaultKind: Component
+            defaultNamespace: default
+            catalogFilter:
+              kind: Component
+              spec.type: model
         description:
           title: Description
+          description: Shown on the catalog component and on GET /. A starting text is already filled in.
           type: string
-          default: AI service wired to namespace OpenShift/Kubernetes MCP
+          ui:widget: textarea
+          default: >-
+            HTTP service that calls the selected catalog model through LiteLLM and
+            checks OpenShift and Kubernetes MCP by listing pods and monitoring
+            deployments in this namespace.
   steps:
     - id: resolve
       name: Plan MCP wiring
@@ -48,7 +64,7 @@ spec:
       input:
         message: >-
           AI service ${{ parameters.name }} will depend on openshift-mcp + k8s-mcp
-          and smoke-call pods_list_in_namespace + monitorDeployments (model=${{ parameters.model }}).
+          and smoke-call pods_list_in_namespace + monitorDeployments (model=${{ parameters.model | parseEntityRef | pick('name') }}).
     - id: register
       name: Register Component (catalog:register-entity)
       action: fetch:template
@@ -57,7 +73,7 @@ spec:
         values:
           name: ${{ parameters.name }}
           owner: ${{ parameters.owner }}
-          model: ${{ parameters.model }}
+          model: ${{ parameters.model | parseEntityRef | pick('name') }}
           description: ${{ parameters.description }}
     - id: apply-register
       name: Apply catalog registration to cluster
@@ -84,7 +100,7 @@ spec:
           **${{ parameters.name }}** is registered. Within ~1 minute the agent-applier deploys:
 
           - Service `${{ parameters.name }}:8080`
-          - `GET /` — service info + LiteLLM model `${{ parameters.model }}`
+          - `GET /` — service info + LiteLLM model `${{ parameters.model | parseEntityRef | pick('name') }}`
           - `GET /mcp/smoke` — live calls to **pods_list_in_namespace** (k8s-mcp) and **monitorDeployments** (openshift-mcp)
 
           Catalog dependsOn: OpenShift MCP, Kubernetes MCP, Hub MCP Actions, Red Hat Security MCP (SSO via Cursor).

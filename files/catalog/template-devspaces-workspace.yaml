@@ -6,7 +6,8 @@ metadata:
   description: >
     Create a ready-to-use OpenShift DevSpaces workspace from a language Devfile
     with Continue preconfigured for LiteLLM. Choose the agent language
-    (Python/LangGraph, Node.js/LangChain.js, or Quarkus/LangChain4j) you will develop against.
+    (Python/LangGraph, Node.js/LangChain.js, or Quarkus/LangChain4j) and a catalog
+    model. local-cpu ships with this project. Deploy CPU model adds more models.
   tags:
     - golden-path
     - devspaces
@@ -18,7 +19,7 @@ spec:
   type: service
   parameters:
     - title: Workspace
-      required: [name, owner, language]
+      required: [name, owner, language, model]
       properties:
         name:
           title: Workspace name
@@ -48,15 +49,29 @@ spec:
             - "Node.js → LangChain.js"
             - "Quarkus → LangChain4j"
         model:
-          title: Default Continue model
-          description: Prefill Continue with this LiteLLM alias
+          title: Model
+          description: >
+            Catalog model Continue uses through LiteLLM. local-cpu is deployed with the
+            chart. Run Deploy CPU model first to add another model to this list.
           type: string
-          default: granite
-          enum: [granite, qwen3, litemaas-qwen]
+          default: component:default/local-cpu
+          ui:field: EntityPicker
+          ui:options:
+            defaultKind: Component
+            defaultNamespace: default
+            catalogFilter:
+              kind: Component
+              spec.type: model
         description:
           title: Description
+          description: Shown on the catalog component. A starting text is already filled in.
           type: string
-          default: Agent DevSpaces workspace with Continue → LiteLLM
+          ui:widget: textarea
+          default: >-
+            OpenShift Dev Spaces workspace for the selected language, with Continue
+            pointed at the catalog model chosen in this form through LiteLLM.
+            local-cpu is the model deployed with this project. A model created with
+            Deploy CPU model can be selected instead.
   steps:
     - id: resolve
       name: Resolve stack from language
@@ -66,7 +81,7 @@ spec:
           Creating DevSpaces workspace ${{ parameters.name }}
           language=${{ parameters.language }}
           framework=${{ parameters.language === 'python' and 'langgraph' or parameters.language === 'nodejs' and 'langchain-js' or 'langchain4j' }}
-          model=${{ parameters.model }}
+          model=${{ parameters.model | parseEntityRef | pick('name') }}
     - id: register
       name: Register Component (catalog:register-entity)
       action: fetch:template
@@ -76,7 +91,7 @@ spec:
           name: ${{ parameters.name }}
           owner: ${{ parameters.owner }}
           language: ${{ parameters.language }}
-          model: ${{ parameters.model }}
+          model: ${{ parameters.model | parseEntityRef | pick('name') }}
           description: ${{ parameters.description }}
           framework: "${{ parameters.language === 'python' and 'langgraph' or parameters.language === 'nodejs' and 'langchain-js' or 'langchain4j' }}"
     - id: apply-register
@@ -95,10 +110,10 @@ spec:
         pollIntervalSeconds: 5
   output:
     links:
-      - title: Open DevSpaces dashboard
-        url: https://workspaces.openshift.com/dashboard/#/workspaces
-      - title: Language factory URL
-        url: https://workspaces.openshift.com/#https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/templates/skeletons/${{ parameters.language }}
+      - title: Open in Dev Spaces
+        url: "__DEVSPACES_BASE__/dashboard/#/workspaces"
+      - title: Open the language skeleton
+        url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/templates/skeletons/${{ parameters.language }}"
       - title: Open Component
         icon: catalog
         entityRef: "component:default/${{ parameters.name }}"
@@ -107,7 +122,7 @@ spec:
         content: |
           Catalog Component **${{ parameters.name }}** is registered. Within ~1 minute the
           agent-applier creates a **started** DevWorkspace for language **${{ parameters.language }}**
-          with Continue → LiteLLM (default model **${{ parameters.model }}**).
+          with Continue → LiteLLM (default model **${{ parameters.model | parseEntityRef | pick('name') }}**).
 
           Open the **DevSpaces dashboard**, select **${{ parameters.name }}**, and start coding.
           No git push step. If the workspace is not listed yet, use the language factory URL.

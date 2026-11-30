@@ -28,6 +28,8 @@ data:
         model_info:
           supports_function_calling: {{ .supportsFunctionCalling | default false }}
 {{- end }}
+      # BEGIN rhdh-managed-models
+      # END rhdh-managed-models
 
     mcp_servers:
 {{- if and .Values.mcp.enabled .Values.mcp.quarkus.enabled }}

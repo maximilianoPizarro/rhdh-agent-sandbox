@@ -4,6 +4,8 @@ metadata:
   name: ${{ values.name }}
   description: AI service wired for LiteLLM model ${{ values.model }}
   tags: [ai, mcp, lightspeed]
+  annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
 spec:
   type: service
   lifecycle: experimental

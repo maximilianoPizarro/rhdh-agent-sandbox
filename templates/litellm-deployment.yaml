@@ -54,6 +54,14 @@ spec:
                   key: {{ .Values.litellm.litemaasSecret.key }}
                   optional: true
 {{- end }}
+{{- if .Values.litellm.maasRhdpSecret }}
+            - name: MAAS_RHDP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.litellm.maasRhdpSecret.name }}
+                  key: {{ .Values.litellm.maasRhdpSecret.key }}
+                  optional: true
+{{- end }}
             - name: SSL_VERIFY
               value: "False"
             - name: LITELLM_SSL_VERIFY

@@ -10,6 +10,7 @@ metadata:
     - golden-path
     - ${{ values.language }}
   annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
     rhdh-agent-sandbox.io/managed-agent: "true"
     rhdh-agent-sandbox.io/language: ${{ values.language }}
     rhdh-agent-sandbox.io/framework: ${{ values.framework }}

@@ -1090,7 +1090,7 @@ data:
         name = meta.get("name")
         if not name:
             return "skip"
-        model = ann.get("rhdh-agent-sandbox.io/model", "granite")
+        model = ann.get("rhdh-agent-sandbox.io/model", "local-cpu")
         desired_hash = hashlib.sha256(f"ai-service|{model}|v6|{FULLNAME}".encode()).hexdigest()[:16]
         runtime_cm = f"{FULLNAME}-ai-service-runtime"
 
@@ -1492,7 +1492,7 @@ data:
         if language not in FRAMEWORK:
             language = "python"
         framework = ann.get("rhdh-agent-sandbox.io/framework") or FRAMEWORK.get(language, "langgraph")
-        model = ann.get("rhdh-agent-sandbox.io/model", "granite")
+        model = ann.get("rhdh-agent-sandbox.io/model", "local-cpu")
         if not quota_allows(cpu_millicores=200, memory_bytes=_parse_quantity(DEVSPACES_MEMORY_REQUEST), extra_pods=1):
             log("WARN", "devworkspace_quota_blocked", name=name)
             return "skip"
@@ -1638,7 +1638,7 @@ data:
         name = meta.get("name")
         language = ann.get("rhdh-agent-sandbox.io/language", "python")
         framework = ann.get("rhdh-agent-sandbox.io/framework") or FRAMEWORK.get(language, "langgraph")
-        model = ann.get("rhdh-agent-sandbox.io/model", "granite")
+        model = ann.get("rhdh-agent-sandbox.io/model", "local-cpu")
         agent_type = ann.get("rhdh-agent-sandbox.io/agent-type", "tool-agent")
         spec = ann.get("rhdh-agent-sandbox.io/agent-spec", "You are a helpful namespace-scoped agent.")
         build = (ann.get("rhdh-agent-sandbox.io/build") or "").lower() in ("true", "1", "yes")
@@ -1695,6 +1695,77 @@ data:
 
         def log_message(self, *_args):
             return
+
+    def managed_model_block(names, begin_line, end_line):
+        """LiteLLM aliases for models created by Deploy CPU model.
+
+        Indentation follows the marker line already rendered into config.yaml.
+        """
+        pad = begin_line[: len(begin_line) - len(begin_line.lstrip())]
+        lines = [begin_line]
+        for name in sorted(n for n in (names or []) if n and n != "local-cpu"):
+            if not re.fullmatch(r"[a-z0-9]([-a-z0-9]*[a-z0-9])?", name):
+                log("WARN", "litellm_skip_model_name", name=name)
+                continue
+            base = f"http://{name}-predictor.{NS}.svc.cluster.local:80/v1"
+            lines.extend([
+                f"{pad}- model_name: {name}",
+                f"{pad}  litellm_params:",
+                f"{pad}    model: openai/{name}",
+                f"{pad}    api_base: {base}",
+                f"{pad}    api_key: os.environ/LITELLM_MASTER_KEY",
+                f"{pad}    ssl_verify: false",
+                f"{pad}    drop_params: true",
+                f'{pad}    additional_drop_params: ["tool_choice", "tools", "functions", "function_call"]',
+                f"{pad}  model_info:",
+                f"{pad}    supports_function_calling: false",
+            ])
+        lines.append(end_line)
+        return "\n".join(lines)
+
+    def sync_litellm_managed_models(names):
+        cm = f"{FULLNAME}-litellm"
+        code, body = k8s("GET", f"/api/v1/namespaces/{NS}/configmaps/{cm}")
+        if code != 200:
+            log("WARN", "litellm_config_missing", status=code)
+            return
+        text = ((body.get("data") or {}).get("config.yaml")) or ""
+        begin_line = next((ln for ln in text.splitlines() if ln.strip() == "# BEGIN rhdh-managed-models"), None)
+        end_line = next((ln for ln in text.splitlines() if ln.strip() == "# END rhdh-managed-models"), None)
+        if not begin_line or not end_line:
+            log("WARN", "litellm_markers_missing")
+            return
+        pre, rest = text.split(begin_line, 1)
+        _old, post = rest.split(end_line, 1)
+        block = managed_model_block(names, begin_line, end_line)
+        new_text = pre + block + post
+        if new_text == text:
+            return
+        body.setdefault("data", {})["config.yaml"] = new_text
+        c, resp = k8s("PUT", f"/api/v1/namespaces/{NS}/configmaps/{cm}", body)
+        if not (200 <= c < 300):
+            log("ERROR", "litellm_config_update_failed", status=c, error=_k8s_err(resp))
+            return
+        digest = hashlib.sha256(block.encode()).hexdigest()[:16]
+        patch = {
+            "spec": {
+                "template": {
+                    "metadata": {
+                        "annotations": {"rhdh-agent-sandbox.io/managed-models-hash": digest},
+                    }
+                }
+            }
+        }
+        pc, presp = k8s(
+            "PATCH",
+            f"/apis/apps/v1/namespaces/{NS}/deployments/{cm}",
+            patch,
+            content_type="application/strategic-merge-patch+json",
+        )
+        if 200 <= pc < 300:
+            log("INFO", "litellm_managed_models_updated", models=",".join(sorted(n for n in names if n != "local-cpu")))
+        else:
+            log("ERROR", "litellm_restart_failed", status=pc, error=_k8s_err(presp))
 
     def start_health_server():
         srv = HTTPServer(("0.0.0.0", HEALTH_PORT), HealthHandler)
@@ -1829,6 +1900,12 @@ data:
                 model_errors += 1
                 name = (ent.get("metadata") or {}).get("name", "?")
                 log("ERROR", "ensure_model_error", name=name, error=repr(exc))
+
+        if model_cm_err is None:
+            try:
+                sync_litellm_managed_models(desired_models)
+            except Exception as exc:
+                log("ERROR", "litellm_sync_error", error=repr(exc))
 
         ms = int((time.monotonic() - cycle_started) * 1000)
         log(
