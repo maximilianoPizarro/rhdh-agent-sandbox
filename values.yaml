@@ -189,8 +189,10 @@ litellm:
 
 mcp:
   enabled: true
+  # Quarkus MCP is the published openshift-mcp-server subchart (below).
+  # Leave this false so the sandbox does not start a second server.
   quarkus:
-    enabled: true
+    enabled: false
     image:
       repository: quay.io/maximilianopizarro/openshift-mcp-server
       tag: latest
@@ -207,8 +209,9 @@ mcp:
         cpu: "1"
         memory: 512Mi
   kubernetes:
-    # Default OFF: public Quarkus MCP image has /app/app.jar, not /openshift-mcp-server (Go).
-    # Enable when a public Go binary image is available, or override image + command.
+    # The published chart hardcodes command ["/openshift-mcp-server"].
+    # ghcr.io/containers/kubernetes-mcp-server:latest only has /app/kubernetes-mcp-server,
+    # and the chart image is not publicly pullable. Keep this off.
     enabled: false
     image:
       repository: quay.io/maximilianopizarro/openshift-mcp-server
@@ -233,6 +236,39 @@ mcp:
   rbac:
     create: true
 
+# Published chart https://artifacthub.io/packages/helm/openshift-mcp-server/openshift-mcp-server
+# Templates read .Values.namespace, not .Release.Namespace. This must match -n.
+openshift-mcp-server:
+  enabled: true
+  namespace: maximilianopizarro5-dev
+  image:
+    repository: quay.io/maximilianopizarro/openshift-mcp-server
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  serviceAccount:
+    create: true
+    name: openshift-mcp-server
+    scope: namespace
+    clusterRole: ""
+  inspector:
+    enabled: false
+  litellm:
+    enabled: false
+  # Chart command is /openshift-mcp-server. The public image entrypoint is
+  # /app/kubernetes-mcp-server, and the chart default image is not pullable.
+  kubernetesMcp:
+    enabled: false
+  olsConfig:
+    enabled: false
 
 catalog:
   enabled: true
@@ -332,6 +368,8 @@ rhdh:
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-plugin-kubernetes-backend:bs_1.54.9__0.21.10!backstage-plugin-kubernetes-backend
         enabled: true
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-plugin-kubernetes:bs_1.54.9__0.12.22!backstage-plugin-kubernetes
+        enabled: true
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-plugin-catalog-graph:bs_1.54.9__0.6.7!backstage-plugin-catalog-graph
         enabled: true
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-topology:bs_1.54.9__3.0.7!backstage-community-plugin-topology
         enabled: true
@@ -508,7 +546,13 @@ rhdh:
         After that listing, call query-catalog-entities or fetch-catalog-entities
         (kind Component unless the user asked for another kind) and answer with the entity
         names from that result. Do not invent oc, terminal, or login steps for catalog questions.
-        Stay inside the user namespace. For cluster state, list or get before any change and summarize risk.
+        Stay inside the user namespace. OpenShift MCP is the published chart server
+        running as the namespace ServiceAccount.
+        For deployments in this namespace call monitorDeployments with the namespace
+        argument set. An empty namespace is cluster scope and is denied.
+        Node and cluster-wide tools stay outside that ServiceAccount.
+        The Kubernetes MCP server is not deployed in this sandbox.
+        For cluster state, list or get before any change and summarize risk.
       servers:
         - id: vllm/deepseek-r1-qwen-14b
           url: http://rhdh-agent-sandbox-litellm:4000/v1

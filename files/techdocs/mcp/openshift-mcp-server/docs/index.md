@@ -5,7 +5,7 @@ Namespace-scoped OpenShift operations for Lightspeed and AI agents.
 | Property | Value |
 |----------|-------|
 | Transport | HTTP |
-| In-cluster URL | `http://rhdh-agent-sandbox-mcp:8080/mcp` |
+| In-cluster URL | `http://rhdh-agent-sandbox:8080/mcp` |
 | Catalog entity | `api:default/openshift-mcp-server` |
 
 ## Tools (examples)

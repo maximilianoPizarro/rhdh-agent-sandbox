@@ -31,7 +31,7 @@ model_list:
 
 mcp_servers:
   openshift_mcp_server:
-    url: http://rhdh-agent-sandbox-mcp.NAMESPACE.svc.cluster.local:8080/mcp
+    url: http://rhdh-agent-sandbox.NAMESPACE.svc.cluster.local:8080/mcp
     transport: http
   kubernetes_mcp_server:
     url: http://rhdh-agent-sandbox-k8s-mcp.NAMESPACE.svc.cluster.local:8085/mcp

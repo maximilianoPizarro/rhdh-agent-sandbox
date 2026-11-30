@@ -1,0 +1,61 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: rhbk
+  title: Red Hat build of Keycloak
+  description: >
+    Developer Hub sign-in when Keycloak is enabled.
+    Realm __KEYCLOAK_REALM__. User __KEYCLOAK_USERNAME__, password __KEYCLOAK_PASSWORD__.
+    Admin __KEYCLOAK_ADMIN_USER__ / __KEYCLOAK_ADMIN_PASSWORD__ (chart defaults).
+    Console __KEYCLOAK_URL__.
+    Face match threshold __BIOMETRIC_THRESHOLD__. Sign-in needs a webcam enrollment
+    before the face is accepted. NeuroFace chat uses the local-cpu model.
+  annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/keycloak
+  links:
+    - url: __KEYCLOAK_URL__
+      title: Keycloak console
+      icon: catalog
+    - url: __NEUROFACE_URL__
+      title: NeuroFace
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/developers
+  system: agent-sandbox
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: neuroface-login
+  title: NeuroFace
+  description: >
+    Running NeuroFace service used for biometric sign-in.
+    Route __NEUROFACE_URL__. Realm __KEYCLOAK_REALM__.
+    User __KEYCLOAK_USERNAME__, password __KEYCLOAK_PASSWORD__.
+    Admin __KEYCLOAK_ADMIN_USER__ / __KEYCLOAK_ADMIN_PASSWORD__ (chart defaults).
+    Match threshold __BIOMETRIC_THRESHOLD__. Enroll a face with the webcam before signing in.
+    Chat calls local-cpu at http://local-cpu-predictor:80/v1 and does not send an API key.
+    The source repository component is neuroface; this entity is the sandbox service.
+  annotations:
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/keycloak
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/neuroface/tree/main/
+  links:
+    - url: __NEUROFACE_URL__
+      title: NeuroFace
+      icon: dashboard
+    - url: __KEYCLOAK_URL__
+      title: Keycloak console
+      icon: catalog
+    - url: https://github.com/maximilianoPizarro/neuroface
+      title: GitHub
+      icon: github
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/developers
+  system: agent-sandbox
+  dependsOn:
+    - component:default/rhbk
+    - component:default/local-cpu

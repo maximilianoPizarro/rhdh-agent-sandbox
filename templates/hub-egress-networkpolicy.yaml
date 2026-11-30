@@ -30,8 +30,9 @@ spec:
         - port: {{ .Values.litellm.service.port | default 4000 }}
           protocol: TCP
 {{- end }}
-{{- if and .Values.mcp.enabled .Values.mcp.quarkus.enabled }}
-        - port: {{ .Values.mcp.quarkus.service.port | default 8080 }}
+{{- $ocpChart := index .Values "openshift-mcp-server" | default dict }}
+{{- if or (and .Values.mcp.enabled .Values.mcp.quarkus.enabled) $ocpChart.enabled }}
+        - port: {{ if and $ocpChart.enabled $ocpChart.service $ocpChart.service.port }}{{ $ocpChart.service.port }}{{ else }}{{ .Values.mcp.quarkus.service.port | default 8080 }}{{ end }}
           protocol: TCP
 {{- end }}
 {{- if and .Values.mcp.enabled .Values.mcp.kubernetes.enabled }}

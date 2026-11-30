@@ -1,0 +1,6 @@
+site_name: Keycloak and NeuroFace
+site_description: Onboarding for biometric sign-in on the agent sandbox
+nav:
+  - Onboarding: index.md
+plugins:
+  - techdocs-core

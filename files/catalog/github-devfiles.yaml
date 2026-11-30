@@ -28,7 +28,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/hello-openshell
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/hello-openshell/tree/main/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/hello-openshell/tree/main/
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/hello-openshell"
       title: Open in Dev Spaces
@@ -55,7 +55,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/camel-k-devsandbox
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/camel-k-devsandbox/tree/master/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/camel-k-devsandbox/tree/master/
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/camel-k-devsandbox"
       title: Open in Dev Spaces
@@ -82,7 +82,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/neuroface
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/neuroface/tree/main/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/neuroface/tree/main/docs
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/neuroface"
       title: Open in Dev Spaces
@@ -112,7 +112,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/workshop-pipelines
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/workshop-pipelines/tree/main/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/workshop-pipelines/tree/main/
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/workshop-pipelines"
       title: Open in Dev Spaces
@@ -139,7 +139,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/jhipster-devspace
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/jhipster-devspace/tree/master/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/jhipster-devspace/tree/master/
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/jhipster-devspace"
       title: Open in Dev Spaces
@@ -166,7 +166,7 @@ metadata:
   annotations:
     github.com/project-slug: maximilianoPizarro/pyhipster-devspace
     backstage.io/source-location: url:https://github.com/maximilianoPizarro/pyhipster-devspace/tree/main/
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/platform
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/pyhipster-devspace/tree/main/
   links:
     - url: "__DEVSPACES_BASE__/#https://github.com/maximilianoPizarro/pyhipster-devspace"
       title: Open in Dev Spaces

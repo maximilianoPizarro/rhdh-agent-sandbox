@@ -235,7 +235,8 @@
           "properties": {
             "enabled": {
               "type": "boolean",
-              "default": true
+              "default": false,
+              "description": "Local Quarkus Deployment. Leave false when the openshift-mcp-server subchart is enabled."
             },
             "image": {
               "type": "object",
@@ -313,6 +314,22 @@
               "default": true
             }
           }
+        }
+      }
+    },
+    "openshift-mcp-server": {
+      "type": "object",
+      "title": "Published OpenShift MCP chart",
+      "description": "Helm dependency openshift-mcp-server 0.1.0-alpha. namespace must match the install namespace. serviceAccount.scope must stay namespace. kubernetesMcp stays disabled because the chart command is /openshift-mcp-server.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "namespace": {
+          "type": "string",
+          "title": "Namespace written into the subchart",
+          "description": "The upstream templates use this value instead of the Helm release namespace."
         }
       }
     },

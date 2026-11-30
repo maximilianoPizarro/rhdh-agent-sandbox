@@ -8,37 +8,55 @@ metadata:
     - mcp
     - openshift
     - ai
+  links:
+    - url: https://artifacthub.io/packages/helm/openshift-mcp-server/openshift-mcp-server
+      title: Artifact Hub
+      icon: docs
+    - url: https://github.com/maximilianoPizarro/openshift-mcp-server
+      title: GitHub
+      icon: github
+    - url: https://maximilianoPizarro.github.io/openshift-mcp-server/
+      title: Documentation
+      icon: docs
   annotations:
-    backstage.io/source-location: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/openshift-mcp-server
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/openshift-mcp-server
+    backstage.io/source-location: url:https://github.com/maximilianoPizarro/openshift-mcp-server/tree/main/
+    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/openshift-mcp-server/tree/main/
 spec:
   type: mcp-server
   lifecycle: experimental
   owner: group:default/developers
   definition: |
     transport: http
-    url: http://rhdh-agent-sandbox-mcp:8080/mcp
+    url: __OPENSHIFT_MCP_URL__
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
 metadata:
   name: kubernetes-mcp-server
   title: Kubernetes MCP Server
-  description: Official OpenShift/Kubernetes MCP server for CRUD and Helm helpers
+  description: >
+    Official Kubernetes MCP server. Not deployed in this sandbox: the
+    openshift-mcp-server chart pins command /openshift-mcp-server, and the
+    public image entrypoint is /app/kubernetes-mcp-server.
   tags:
     - mcp
     - kubernetes
     - ai
+  links:
+    - url: https://github.com/containers/kubernetes-mcp-server
+      title: GitHub
+      icon: github
   annotations:
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/kubernetes-mcp-server
-    backstage.io/source-location: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/kubernetes-mcp-server
+    backstage.io/techdocs-ref: url:https://github.com/containers/kubernetes-mcp-server/tree/main/docs
+    backstage.io/source-location: url:https://github.com/containers/kubernetes-mcp-server/tree/main/
 spec:
   type: mcp-server
   lifecycle: experimental
   owner: group:default/developers
   definition: |
     transport: http
-    url: http://rhdh-agent-sandbox-k8s-mcp:8085/mcp
+    upstream: https://github.com/containers/kubernetes-mcp-server
+    deployed: false
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
@@ -48,6 +66,7 @@ metadata:
   description: >
     Official Red Hat Security MCP (CVEs, advisories, errata). Requires Customer Portal
     OAuth SSO — use from Cursor via .mcp.json; Hub MCP Chat cannot complete browser login.
+    Documentation is the Red Hat agentic-skills page and the security MCP endpoint, not a chart copy.
   tags:
     - mcp
     - security
@@ -58,9 +77,6 @@ metadata:
       title: MCP endpoint
     - url: https://www.redhat.com/en/agentic-skills
       title: Red Hat agentic skills
-  annotations:
-    backstage.io/techdocs-ref: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/red-hat-security-mcp
-    backstage.io/source-location: url:https://github.com/maximilianoPizarro/rhdh-agent-sandbox/tree/main/files/techdocs/mcp/red-hat-security-mcp
 spec:
   type: mcp-server
   lifecycle: experimental
@@ -71,6 +87,7 @@ spec:
     auth: oauth-sso
     authorization_server: https://mcp-auth.api.redhat.com
     scopes: [api.graphql]
+    docs: https://www.redhat.com/en/agentic-skills
     notes: >
       Tools (after SSO): get_cve_by_id, list_advisories_by_cve, get_errata_by_id,
       list_advisory_packages, and related security data APIs.

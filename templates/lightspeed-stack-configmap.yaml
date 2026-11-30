@@ -74,10 +74,11 @@ data:
         url: 'http://localhost:7007/api/mcp-actions/v1'
         authorization_headers:
           Authorization: 'client'
-{{- if and .Values.mcp.enabled .Values.mcp.quarkus.enabled }}
+{{- $ocpChart := index .Values "openshift-mcp-server" | default dict }}
+{{- if or (and .Values.mcp.enabled .Values.mcp.quarkus.enabled) $ocpChart.enabled }}
       - name: openshift-mcp
         provider_id: 'model-context-protocol'
-        url: 'http://{{ $fullname }}-mcp:{{ .Values.mcp.quarkus.service.port }}/mcp'
+        url: {{ include "rhdh-agent-sandbox.openshiftMcpUrl" . | quote }}
 {{- end }}
 {{- if and .Values.mcp.enabled .Values.mcp.kubernetes.enabled }}
       - name: k8s-mcp

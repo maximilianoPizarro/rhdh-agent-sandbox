@@ -5,5 +5,8 @@ dependencies:
 - name: rhbk-neuroface
   repository: https://maximilianopizarro.github.io/rhbk-biometric-flow/
   version: 1.0.0
-digest: sha256:1c66f95adcdee6da441b084f2a99c8aa8103e52f451b54f82d5c8632eb70fb3f
-generated: "2026-11-30T13:46:54.3677001-03:00"
+- name: openshift-mcp-server
+  repository: https://maximilianoPizarro.github.io/openshift-mcp-server
+  version: 0.1.0-alpha
+digest: sha256:8602ce881d93ff7292b5401ec050fcfa656a170843603b50483597fc0e3f0989
+generated: "2026-11-30T20:14:02.5136766-03:00"

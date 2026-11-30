@@ -16,7 +16,7 @@ data:
     NAME = os.environ.get("SERVICE_NAME", "ai-service")
     MODEL = os.environ.get("MODEL", "granite")
     K8S_MCP = os.environ.get("K8S_MCP_URL", "http://rhdh-agent-sandbox-k8s-mcp:8085/mcp")
-    OCP_MCP = os.environ.get("OCP_MCP_URL", "http://rhdh-agent-sandbox-mcp:8080/mcp")
+    OCP_MCP = os.environ.get("OCP_MCP_URL", {{ include "rhdh-agent-sandbox.openshiftMcpUrl" . | quote }})
     LITELLM = os.environ.get("LITELLM_API_BASE", "")
 
     def mcp_call(url, tool, arguments):

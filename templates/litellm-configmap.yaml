@@ -32,9 +32,10 @@ data:
       # END rhdh-managed-models
 
     mcp_servers:
-{{- if and .Values.mcp.enabled .Values.mcp.quarkus.enabled }}
+{{- $ocpChart := index .Values "openshift-mcp-server" | default dict }}
+{{- if or (and .Values.mcp.enabled .Values.mcp.quarkus.enabled) $ocpChart.enabled }}
       openshift_mcp_server:
-        url: http://{{ include "rhdh-agent-sandbox.fullname" . }}-mcp.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.mcp.quarkus.service.port }}/mcp
+        url: {{ include "rhdh-agent-sandbox.openshiftMcpUrl" . }}
         transport: http
 {{- end }}
 {{- if and .Values.mcp.enabled .Values.mcp.kubernetes.enabled }}

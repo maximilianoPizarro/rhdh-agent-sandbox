@@ -9,9 +9,14 @@ metadata:
     app.kubernetes.io/component: catalog
 data:
   all.yaml: |
-{{ .Files.Get "files/catalog/all.yaml" | indent 4 }}
+{{- $all := .Files.Get "files/catalog/all.yaml" }}
+{{- if .Values.auth.keycloak.enabled }}
+{{- $all = printf "%s\n    - ./keycloak-instances.yaml" $all }}
+{{- end }}
+{{ $all | indent 4 }}
   mcp-servers.yaml: |
-{{ .Files.Get "files/catalog/mcp-servers.yaml" | indent 4 }}
+{{- $mcp := .Files.Get "files/catalog/mcp-servers.yaml" | replace "__OPENSHIFT_MCP_URL__" (include "rhdh-agent-sandbox.openshiftMcpUrl" .) }}
+{{ $mcp | indent 4 }}
   skills.yaml: |
 {{ .Files.Get "files/catalog/skills.yaml" | indent 4 }}
   prompts.yaml: |
@@ -25,6 +30,16 @@ data:
   keycloak-user.yaml: |
 {{- $kcUser := .Files.Get "files/catalog/keycloak-user.yaml" | replace "__KEYCLOAK_USERNAME__" .Values.auth.keycloak.user.username | replace "__KEYCLOAK_EMAIL__" .Values.auth.keycloak.user.email | replace "__KEYCLOAK_FIRST_NAME__" .Values.auth.keycloak.user.firstName }}
 {{ $kcUser | indent 4 }}
+{{- if .Values.auth.keycloak.enabled }}
+  keycloak-instances.yaml: |
+{{- $kc := .Files.Get "files/catalog/keycloak-instances.yaml" }}
+{{- $kcUrl := printf "https://%s" (include "rhdh-agent-sandbox.keycloakHost" .) }}
+{{- $nfUrl := printf "https://neuroface-%s.%s" .Release.Namespace (include "rhdh-agent-sandbox.clusterRouterBase" .) }}
+{{- $admin := index .Values "rhbk-neuroface" "admin" }}
+{{- $threshold := index .Values "rhbk-neuroface" "biometric" "confidenceThreshold" | toString }}
+{{- $kc = $kc | replace "__KEYCLOAK_URL__" $kcUrl | replace "__NEUROFACE_URL__" $nfUrl | replace "__KEYCLOAK_REALM__" .Values.auth.keycloak.realm | replace "__KEYCLOAK_USERNAME__" .Values.auth.keycloak.user.username | replace "__KEYCLOAK_PASSWORD__" .Values.auth.keycloak.user.password | replace "__KEYCLOAK_ADMIN_USER__" $admin.username | replace "__KEYCLOAK_ADMIN_PASSWORD__" $admin.password | replace "__BIOMETRIC_THRESHOLD__" $threshold }}
+{{ $kc | indent 4 }}
+{{- end }}
   template-devspaces-workspace.yaml: |
 {{- $devspacesBase := printf "https://devspaces.%s" (include "rhdh-agent-sandbox.clusterRouterBase" .) }}
 {{- $devspacesTpl := .Files.Get "files/catalog/template-devspaces-workspace.yaml" | replace "__DEVSPACES_BASE__" $devspacesBase }}

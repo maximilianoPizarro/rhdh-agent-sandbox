@@ -89,6 +89,6 @@ mcp:
     rhdh-actions:
       url: http://localhost:7007/api/mcp-actions/v1
     openshift-mcp:
-      url: http://rhdh-agent-sandbox-mcp:8080/mcp
+      url: http://rhdh-agent-sandbox:8080/mcp
     k8s-mcp:
       url: http://rhdh-agent-sandbox-k8s-mcp:8085/mcp

@@ -67,3 +67,7 @@ dependencies:
     version: 1.0.0
     repository: https://maximilianopizarro.github.io/rhbk-biometric-flow/
     condition: auth.keycloak.enabled
+  - name: openshift-mcp-server
+    version: 0.1.0-alpha
+    repository: https://maximilianoPizarro.github.io/openshift-mcp-server
+    condition: openshift-mcp-server.enabled

@@ -64,6 +64,23 @@ CPU model InferenceService predictor service DNS (OpenAI-compatible /v1).
 {{- printf "%s-%s.%s" (include "rhdh-agent-sandbox.keycloakFullname" .) .Release.Namespace (include "rhdh-agent-sandbox.clusterRouterBase" .) -}}
 {{- end }}
 
+{{/*
+OpenShift MCP streamable HTTP URL.
+The published subchart names its Service after .Release.Name.
+*/}}
+{{- define "rhdh-agent-sandbox.openshiftMcpUrl" -}}
+{{- $chart := index .Values "openshift-mcp-server" | default dict -}}
+{{- $port := .Values.mcp.quarkus.service.port | default 8080 -}}
+{{- if and $chart.enabled $chart.service $chart.service.port -}}
+{{- $port = $chart.service.port -}}
+{{- end -}}
+{{- if $chart.enabled -}}
+http://{{ .Release.Name }}.{{ .Release.Namespace }}.svc.cluster.local:{{ $port }}/mcp
+{{- else -}}
+http://{{ include "rhdh-agent-sandbox.fullname" . }}-mcp.{{ .Release.Namespace }}.svc.cluster.local:{{ $port }}/mcp
+{{- end -}}
+{{- end }}
+
 {{- define "rhdh-agent-sandbox.cpuModelApiBase" -}}
 {{- $name := .Values.models.cpu.name | default "local-cpu" -}}
 http://{{ $name }}-predictor.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.models.cpu.servicePort | default 80 }}/v1
