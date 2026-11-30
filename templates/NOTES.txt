@@ -4,7 +4,10 @@
 
 Components:
 {{- if .Values.rhdh.enabled }}
-  - Red Hat Developer Hub 2.1 — Guest login; Intelligent Assistant at /intelligent-assistant
+  - Red Hat Developer Hub 2.1 — {{ if .Values.auth.keycloak.enabled }}Keycloak biometric login ({{ .Values.auth.keycloak.user.username }}){{ else }}Guest login{{ end }}; Intelligent Assistant at /intelligent-assistant
+{{- end }}
+{{- if .Values.auth.keycloak.enabled }}
+  - RHBK + NeuroFace — https://{{ include "rhdh-agent-sandbox.keycloakHost" . }} (realm {{ .Values.auth.keycloak.realm }})
 {{- end }}
 {{- if .Values.litellm.enabled }}
   - LiteLLM  -> Service {{ include "rhdh-agent-sandbox.fullname" . }}-litellm:{{ .Values.litellm.service.port }}
@@ -27,8 +30,15 @@ Next steps:
        kubectl wait --for=condition=available deploy/{{ .Release.Name }}-developer-hub -n {{ .Release.Namespace }} --timeout=600s
        oc wait --for=condition=Ready inferenceservice/{{ .Values.models.cpu.name | default "local-cpu" }} -n {{ .Release.Namespace }} --timeout=600s || true
 
-  2. Open Developer Hub (Guest):
-       https://{{ .Release.Name }}-developer-hub-{{ .Release.Namespace }}.{{ include "rhdh-agent-sandbox.clusterRouterBase" . }}
+  2. Open Developer Hub:
+       https://{{ include "rhdh-agent-sandbox.hubHost" . }}
+       {{- if .Values.auth.keycloak.enabled }}
+       Sign in with Keycloak user {{ .Values.auth.keycloak.user.username }} (realm role {{ .Values.auth.keycloak.user.role }}).
+       First login enrolls a face, then later logins ask for password and biometrics.
+       RBAC is {{ if .Values.auth.keycloak.rbac.enabled }}on{{ else }}off{{ end }}.
+       {{- else }}
+       Sign in as Guest. Keycloak biometric login is off (auth.keycloak.enabled=false).
+       {{- end }}
        Use Intelligent Assistant (not /lightspeed). Default model: local-cpu.
 
   3. Optional LiteMaaS tool-calling: set Secret litemaas-credentials key api-key, then chat with litemaas-qwen.

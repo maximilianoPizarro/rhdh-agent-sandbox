@@ -610,6 +610,70 @@
         }
       }
     },
+    "auth": {
+      "type": "object",
+      "title": "Authentication",
+      "description": "Guest is the default. Enable Keycloak to deploy RHBK with NeuroFace biometrics and Hub RBAC.",
+      "properties": {
+        "keycloak": {
+          "type": "object",
+          "title": "Keycloak biometric login",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "title": "Enable Keycloak + NeuroFace",
+              "description": "When false, Developer Hub keeps Guest login and RBAC stays off.",
+              "default": false
+            },
+            "rbac": {
+              "type": "object",
+              "title": "RBAC",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "title": "Enable Developer Hub RBAC",
+                  "description": "Used only when Keycloak is enabled. The preloaded user is an RBAC admin.",
+                  "default": true
+                }
+              }
+            },
+            "realm": {
+              "type": "string",
+              "title": "Realm",
+              "default": "neuroface"
+            },
+            "user": {
+              "type": "object",
+              "title": "Preloaded user",
+              "properties": {
+                "username": {
+                  "type": "string",
+                  "title": "Username",
+                  "default": "desarrollador"
+                },
+                "password": {
+                  "type": "string",
+                  "title": "Password",
+                  "description": "Temporary password. First login then requires biometric enrollment.",
+                  "default": "changeme"
+                },
+                "email": {
+                  "type": "string",
+                  "title": "Email",
+                  "default": "desarrollador@sandbox.local"
+                },
+                "role": {
+                  "type": "string",
+                  "title": "Realm role",
+                  "description": "Keycloak realm role used as the developer profile.",
+                  "default": "developer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "models": {
       "type": "object",
       "title": "In-cluster models",

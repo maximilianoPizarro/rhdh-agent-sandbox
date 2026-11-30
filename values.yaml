@@ -44,6 +44,46 @@ hub:
 assistant:
   mcpInCore: false
 
+# Optional Keycloak biometric login (chart rhbk-neuroface).
+# Default is off: Hub stays on Guest and permission.enabled stays false.
+# Turn on with --set auth.keycloak.enabled=true
+# Requires registry.redhat.io pull access and spare Sandbox quota for RHBK + NeuroFace.
+auth:
+  keycloak:
+    enabled: false
+    rbac:
+      enabled: true
+    fullname: rhbk-neuroface
+    realm: neuroface
+    clientId: rhdh
+    user:
+      username: desarrollador
+      email: desarrollador@sandbox.local
+      firstName: Desarrollador
+      lastName: Developer
+      password: changeme
+      role: developer
+
+# Passed through only when auth.keycloak.enabled=true (see Chart.yaml condition).
+rhbk-neuroface:
+  fullnameOverride: rhbk-neuroface
+  admin:
+    username: admin
+    password: admin
+  rhbk:
+    image:
+      repository: registry.redhat.io/rhbk/keycloak-rhel9
+      tag: "26.0"
+  neuroface:
+    chat:
+      # Same in-namespace predictor Developer Hub uses (LiteLLM alias local-cpu).
+      # Auth is off on that InferenceService; do not send a service-account token.
+      enabled: true
+      modelEndpoint: "http://local-cpu-predictor:80/v1"
+      modelName: "local-cpu"
+      apiKey: ""
+      autoServiceAccount: false
+
 # Chart-managed CPU model (ServingRuntime + InferenceService). Default ON.
 # Wired to LiteLLM alias local-cpu and Intelligent Assistant. No PVC (emptyDir download).
 models:
@@ -262,6 +302,12 @@ rhdh:
   dynamicPlugins:
     includes:
       - dynamic-plugins.default.yaml
+      - dynamic-plugins.keycloak.yaml
+    initContainer:
+      extraVolumeMounts:
+        - name: keycloak-plugins
+          mountPath: /opt/app-root/src/dynamic-plugins.keycloak.yaml
+          subPath: dynamic-plugins.keycloak.yaml
     # Sandbox PVC quota is often full — do not use ephemeral PVC for plugins.
     volume:
       type: emptyDir
@@ -316,6 +362,9 @@ rhdh:
           memory: 2Gi
   deploymentAnnotations:
     app.openshift.io/custom-icon: "https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png"
+  extraAppConfig:
+    - filename: app-config.auth.yaml
+      configMapRef: rhdh-agent-sandbox-auth
   podAnnotations:
     app.openshift.io/custom-icon: "https://raw.githubusercontent.com/redhat-developer/rhdh/main/packages/app/public/favicon-96x96.png"
   resources:
@@ -343,10 +392,6 @@ rhdh:
             navigationIndicatorColor: "#FF3333"
     auth:
       environment: development
-      providers:
-        guest:
-          userEntityRef: user:default/guest
-          dangerouslyAllowOutsideDevelopment: true
     permission:
       enabled: false
     techdocs:
@@ -476,6 +521,11 @@ rhdh:
         secretKeyRef:
           name: rhdh-agent-sandbox-hub-k8s-reader
           key: token
+    - name: KEYCLOAK_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: rhdh-agent-sandbox-keycloak
+          key: client-secret
   extraVolumeMounts:
     - name: rhdh-agent-catalog
       mountPath: /opt/app-root/src/catalog
@@ -486,6 +536,9 @@ rhdh:
     - name: registered-catalog
       mountPath: /opt/app-root/src/scaffolder-registered/entities
       readOnly: true
+    - name: keycloak-rbac
+      mountPath: /opt/app-root/src/rbac/rbac-policy.csv
+      subPath: rbac-policy.csv
   extraVolumes:
     - name: rhdh-agent-catalog
       configMap:
@@ -519,6 +572,12 @@ rhdh:
     - name: registered-catalog
       configMap:
         name: rhdh-agent-sandbox-registered-catalog
+    - name: keycloak-plugins
+      configMap:
+        name: rhdh-agent-sandbox-keycloak-plugins
+    - name: keycloak-rbac
+      configMap:
+        name: rhdh-agent-sandbox-rbac-policy
   postgresql:
     primary:
       persistence:

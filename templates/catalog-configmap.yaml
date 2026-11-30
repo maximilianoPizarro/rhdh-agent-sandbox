@@ -22,6 +22,8 @@ data:
   groups.yaml: |
 {{- $groups := .Files.Get "files/catalog/groups.yaml" | replace "__RELEASE_NAMESPACE__" .Release.Namespace }}
 {{ $groups | indent 4 }}
+  keycloak-user.yaml: |
+{{ .Files.Get "files/catalog/keycloak-user.yaml" | indent 4 }}
   template-devspaces-workspace.yaml: |
 {{ .Files.Get "files/catalog/template-devspaces-workspace.yaml" | indent 4 }}
   template-ai-service.yaml: |

@@ -52,6 +52,18 @@ Falls back to legacy rhdh.global.clusterRouterBase for older overrides.
 {{/*
 CPU model InferenceService predictor service DNS (OpenAI-compatible /v1).
 */}}
+{{- define "rhdh-agent-sandbox.hubHost" -}}
+{{- printf "%s-developer-hub-%s.%s" .Release.Name .Release.Namespace (include "rhdh-agent-sandbox.clusterRouterBase" .) -}}
+{{- end }}
+
+{{- define "rhdh-agent-sandbox.keycloakFullname" -}}
+{{- .Values.auth.keycloak.fullname | default "rhbk-neuroface" -}}
+{{- end }}
+
+{{- define "rhdh-agent-sandbox.keycloakHost" -}}
+{{- printf "%s-%s.%s" (include "rhdh-agent-sandbox.keycloakFullname" .) .Release.Namespace (include "rhdh-agent-sandbox.clusterRouterBase" .) -}}
+{{- end }}
+
 {{- define "rhdh-agent-sandbox.cpuModelApiBase" -}}
 {{- $name := .Values.models.cpu.name | default "local-cpu" -}}
 http://{{ $name }}-predictor.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.models.cpu.servicePort | default 80 }}/v1

@@ -9,3 +9,4 @@ spec:
   children: []
   members:
     - user:default/guest
+    - user:default/desarrollador

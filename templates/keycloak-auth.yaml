@@ -1,0 +1,288 @@
+{{- $fullname := include "rhdh-agent-sandbox.fullname" . }}
+{{- $secretName := printf "%s-keycloak" $fullname }}
+{{- $kcName := include "rhdh-agent-sandbox.keycloakFullname" . }}
+{{- $user := .Values.auth.keycloak.user }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $secretName }}
+{{- $clientSecret := "" }}
+{{- if and $existing $existing.data (index $existing.data "client-secret") }}
+{{- $clientSecret = index $existing.data "client-secret" | b64dec }}
+{{- else }}
+{{- $clientSecret = randAlphaNum 32 }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $secretName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak-auth
+type: Opaque
+stringData:
+  client-secret: {{ $clientSecret | quote }}
+  user-password: {{ $user.password | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-auth
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak-auth
+data:
+  app-config.auth.yaml: |
+{{- if .Values.auth.keycloak.enabled }}
+    auth:
+      environment: development
+      session:
+        secret: ${BACKEND_SECRET}
+      providers:
+        oidc:
+          development:
+            metadataUrl: https://{{ include "rhdh-agent-sandbox.keycloakHost" . }}/realms/{{ .Values.auth.keycloak.realm }}/.well-known/openid-configuration
+            clientId: {{ .Values.auth.keycloak.clientId | quote }}
+            clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+            prompt: auto
+            signIn:
+              resolvers:
+                - resolver: emailMatchingUserEntityProfileEmail
+{{- if .Values.auth.keycloak.rbac.enabled }}
+    permission:
+      enabled: true
+      rbac:
+        admin:
+          users:
+            - name: user:default/{{ $user.username }}
+          # Bypass per-plugin checks so this user sees every installed plugin.
+          superUsers:
+            - name: user:default/{{ $user.username }}
+        policies-csv-file: /opt/app-root/src/rbac/rbac-policy.csv
+        policyFileReload: true
+        useOwnershipEntityRefs: true
+        pluginsWithPermission:
+          - catalog
+          - scaffolder
+          - permission
+          - kubernetes
+          - extensions
+          - scorecard
+          - techdocs
+          - intelligent-assistant
+          - adoption-insights
+          - search
+{{- else }}
+    permission:
+      enabled: false
+{{- end }}
+{{- else }}
+    auth:
+      environment: development
+      providers:
+        guest:
+          userEntityRef: user:default/guest
+          dangerouslyAllowOutsideDevelopment: true
+    permission:
+      enabled: false
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-keycloak-plugins
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak-auth
+data:
+  dynamic-plugins.keycloak.yaml: |
+{{- if .Values.auth.keycloak.enabled }}
+    plugins:
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-plugin-auth-backend-module-oidc-provider:bs_1.54.9__0.4.20!backstage-plugin-auth-backend-module-oidc-provider
+        enabled: true
+{{- if .Values.auth.keycloak.rbac.enabled }}
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-rbac:bs_1.54.9__2.3.7!backstage-community-plugin-rbac
+        enabled: true
+        pluginConfig:
+          dynamicPlugins:
+            frontend:
+              backstage-community.plugin-rbac:
+                appIcons:
+                  - name: rbacIcon
+                    importName: RbacIcon
+                dynamicRoutes:
+                  - path: /rbac
+                    importName: RbacPage
+                    menuItem:
+                      icon: rbacIcon
+                      text: RBAC
+                menuItems:
+                  rbac:
+                    parent: admin
+                    icon: rbacIcon
+{{- end }}
+{{- else }}
+    plugins: []
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-rbac-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak-auth
+data:
+  rbac-policy.csv: |
+    p, role:default/{{ $user.role }}, catalog-entity, read, allow
+    p, role:default/{{ $user.role }}, catalog-entity, update, allow
+    p, role:default/{{ $user.role }}, catalog-entity, delete, allow
+    p, role:default/{{ $user.role }}, catalog.entity.read, read, allow
+    p, role:default/{{ $user.role }}, catalog.entity.create, create, allow
+    p, role:default/{{ $user.role }}, catalog.entity.refresh, update, allow
+    p, role:default/{{ $user.role }}, catalog.entity.delete, delete, allow
+    p, role:default/{{ $user.role }}, catalog.location.read, read, allow
+    p, role:default/{{ $user.role }}, catalog.location.create, create, allow
+    p, role:default/{{ $user.role }}, catalog.location.delete, delete, allow
+    p, role:default/{{ $user.role }}, scaffolder-action, use, allow
+    p, role:default/{{ $user.role }}, scaffolder.action.execute, use, allow
+    p, role:default/{{ $user.role }}, scaffolder-template, read, allow
+    p, role:default/{{ $user.role }}, scaffolder.template.parameter.read, read, allow
+    p, role:default/{{ $user.role }}, scaffolder.template.step.read, read, allow
+    p, role:default/{{ $user.role }}, scaffolder.task.create, create, allow
+    p, role:default/{{ $user.role }}, scaffolder.task.cancel, use, allow
+    p, role:default/{{ $user.role }}, scaffolder.task.read, read, allow
+    p, role:default/{{ $user.role }}, scaffolder.template.management, use, allow
+    p, role:default/{{ $user.role }}, kubernetes.clusters.read, read, allow
+    p, role:default/{{ $user.role }}, kubernetes.resources.read, read, allow
+    p, role:default/{{ $user.role }}, kubernetes.proxy, use, allow
+    p, role:default/{{ $user.role }}, policy-entity, read, allow
+    p, role:default/{{ $user.role }}, policy-entity, update, allow
+    p, role:default/{{ $user.role }}, policy-entity, delete, allow
+    p, role:default/{{ $user.role }}, policy.entity.read, read, allow
+    p, role:default/{{ $user.role }}, policy.entity.create, create, allow
+    p, role:default/{{ $user.role }}, policy.entity.update, update, allow
+    p, role:default/{{ $user.role }}, policy.entity.delete, delete, allow
+    p, role:default/{{ $user.role }}, extensions-plugin, read, allow
+    p, role:default/{{ $user.role }}, extensions-plugin, create, allow
+    p, role:default/{{ $user.role }}, extensions.plugin.configuration.read, read, allow
+    p, role:default/{{ $user.role }}, extensions.plugin.configuration.write, create, allow
+    g, user:default/{{ $user.username }}, role:default/{{ $user.role }}
+    g, group:default/developers, role:default/{{ $user.role }}
+{{- if .Values.auth.keycloak.enabled }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullname }}-keycloak-bootstrap
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak-auth
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        {{- include "rhdh-agent-sandbox.labels" . | nindent 8 }}
+        app.kubernetes.io/component: keycloak-auth
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: bootstrap
+          image: {{ (index .Values "rhbk-neuroface").rhbk.image.repository }}:{{ (index .Values "rhbk-neuroface").rhbk.image.tag }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: HOME
+              value: /tmp
+            - name: KC_URL
+              value: http://{{ $kcName }}:8080
+            - name: REALM
+              value: {{ .Values.auth.keycloak.realm | quote }}
+            - name: CLIENT_ID
+              value: {{ .Values.auth.keycloak.clientId | quote }}
+            - name: USERNAME
+              value: {{ $user.username | quote }}
+            - name: EMAIL
+              value: {{ $user.email | quote }}
+            - name: FIRST_NAME
+              value: {{ $user.firstName | quote }}
+            - name: LAST_NAME
+              value: {{ $user.lastName | quote }}
+            - name: ROLE
+              value: {{ $user.role | quote }}
+            - name: HUB_URL
+              value: https://{{ include "rhdh-agent-sandbox.hubHost" . }}
+            - name: ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $kcName }}-admin
+                  key: KC_BOOTSTRAP_ADMIN_USERNAME
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $kcName }}-admin
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            - name: USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: user-password
+            - name: CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: client-secret
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              KCADM=/opt/keycloak/bin/kcadm.sh
+              mkdir -p "${HOME}/.keycloak"
+              echo "waiting for ${KC_URL}/realms/${REALM}"
+              for _ in $(seq 1 90); do
+                if "${KCADM}" config credentials --server "${KC_URL}" --realm master --user "${ADMIN_USER}" --password "${ADMIN_PASSWORD}"; then
+                  break
+                fi
+                sleep 10
+              done
+              "${KCADM}" config credentials --server "${KC_URL}" --realm master --user "${ADMIN_USER}" --password "${ADMIN_PASSWORD}"
+              "${KCADM}" create roles -r "${REALM}" -s name="${ROLE}" -s "description=Developer profile for Developer Hub" || true
+              if "${KCADM}" get users -r "${REALM}" -q username="${USERNAME}" --fields username | grep -q "\"${USERNAME}\""; then
+                echo "user ${USERNAME} already exists"
+              else
+                "${KCADM}" create users -r "${REALM}" \
+                  -s username="${USERNAME}" \
+                  -s email="${EMAIL}" \
+                  -s firstName="${FIRST_NAME}" \
+                  -s lastName="${LAST_NAME}" \
+                  -s enabled=true \
+                  -s emailVerified=true \
+                  -s 'requiredActions=["biometric-enrollment"]'
+                "${KCADM}" set-password -r "${REALM}" --username "${USERNAME}" --new-password "${USER_PASSWORD}"
+              fi
+              "${KCADM}" add-roles -r "${REALM}" --uusername "${USERNAME}" --rolename "${ROLE}" || true
+              REDIRECT="${HUB_URL}/api/auth/oidc/handler/frame"
+              if "${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields clientId | grep -q "\"${CLIENT_ID}\""; then
+                CID=$("${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields id --format csv --noquotes | tail -n 1)
+                "${KCADM}" update "clients/${CID}" -r "${REALM}" \
+                  -s secret="${CLIENT_SECRET}" \
+                  -s "redirectUris=[\"${REDIRECT}\"]" \
+                  -s "webOrigins=[\"${HUB_URL}\"]"
+              else
+                "${KCADM}" create clients -r "${REALM}" \
+                  -s clientId="${CLIENT_ID}" \
+                  -s name="Developer Hub" \
+                  -s secret="${CLIENT_SECRET}" \
+                  -s protocol=openid-connect \
+                  -s publicClient=false \
+                  -s standardFlowEnabled=true \
+                  -s directAccessGrantsEnabled=false \
+                  -s serviceAccountsEnabled=false \
+                  -s "redirectUris=[\"${REDIRECT}\"]" \
+                  -s "webOrigins=[\"${HUB_URL}\"]" \
+                  -s 'defaultClientScopes=["web-origins","acr","profile","roles","email"]'
+              fi
+              echo "keycloak bootstrap done for ${USERNAME}"
+{{- end }}

@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: desarrollador
+  description: Preloaded realm user for the optional Keycloak biometric login
+spec:
+  profile:
+    displayName: Desarrollador
+    email: desarrollador@sandbox.local
+  memberOf:
+    - developers

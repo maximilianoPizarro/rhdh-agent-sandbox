@@ -13,6 +13,7 @@ spec:
     - ./prompts.yaml
     - ./users.yaml
     - ./groups.yaml
+    - ./keycloak-user.yaml
     - ./local-cpu-model.yaml
     - ./template-devspaces-workspace.yaml
     - ./template-ai-service.yaml

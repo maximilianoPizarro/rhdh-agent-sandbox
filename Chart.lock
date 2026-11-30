@@ -2,5 +2,8 @@ dependencies:
 - name: redhat-developer-hub
   repository: https://charts.openshift.io/
   version: 2.1.0
-digest: sha256:c892af4124f9b46cd79793b066906c38010f870825d23facfbb75d65a645b9a4
-generated: "2026-11-27T20:03:09.029298-03:00"
+- name: rhbk-neuroface
+  repository: https://maximilianopizarro.github.io/rhbk-biometric-flow/
+  version: 1.0.0
+digest: sha256:1c66f95adcdee6da441b084f2a99c8aa8103e52f451b54f82d5c8632eb70fb3f
+generated: "2026-11-30T13:46:54.3677001-03:00"

@@ -63,3 +63,7 @@ dependencies:
     repository: https://charts.openshift.io/
     alias: rhdh
     condition: rhdh.enabled
+  - name: rhbk-neuroface
+    version: 1.0.0
+    repository: https://maximilianopizarro.github.io/rhbk-biometric-flow/
+    condition: auth.keycloak.enabled
