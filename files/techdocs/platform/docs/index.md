@@ -4,7 +4,7 @@
 
 ![Install overview](assets/install-one-command.png)
 
-This demo deploys **Red Hat Developer Hub 2.1** (chart 0.2.0) with Intelligent Assistant, an in-namespace CPU model, LiteLLM, Golden Paths, and DevSpaces AI on **OpenShift Developer Sandbox**. Chart 0.1.11 remains the frozen RHDH 1.10.3 line.
+This demo deploys **Red Hat Developer Hub 2.1** (appVersion and subchart **2.1.0**, chart **0.2.1**) with Intelligent Assistant, an in-namespace CPU model, LiteLLM, Golden Paths, and DevSpaces AI on **OpenShift Developer Sandbox**. It does not install Developer Hub 1.x. Chart 0.1.11 remains the frozen RHDH 1.10.3 line.
 
 ## Who is this for?
 
@@ -15,10 +15,13 @@ This demo deploys **Red Hat Developer Hub 2.1** (chart 0.2.0) with Intelligent A
 
 ## What you get
 
-- **Developer Hub 2.1** — catalog, scaffolder, TechDocs, Topology, Scorecard, Intelligent Assistant
-- **local-cpu** — llama.cpp InferenceService in the namespace, exposed through LiteLLM
-- **LiteLLM** — default alias `local-cpu`; optional LiteMaaS for tool calling
-- **Golden Paths** — Deploy Agent, DevSpaces AI, AI Service, Deploy / Remove CPU model
+- **Developer Hub 2.1.0** — catalog, scaffolder, TechDocs, Topology, Scorecard, Intelligent Assistant. The chart and the Hub Deployment use the official Developer Hub icon.
+- **local-cpu** — llama.cpp InferenceService in the namespace, exposed through LiteLLM alias `local-cpu`
+- **LiteLLM** — default alias `local-cpu`. **Deploy CPU model** registers another alias, named like the model, that agents can call. Optional LiteMaaS for tool calling. `secrets.maasRhdpApiKey` stays empty in git.
+- **MCP Actions** — Software Catalog and TechDocs tools on the Hub route `/api/mcp-actions/v1`
+- **Golden Paths** — Deploy Agent, DevSpaces AI, and AI Service select a catalog model and include a default agent specification. Deploy / Remove CPU model.
+- **Devfile catalog** — Components for public repositories that ship a root `devfile.yaml`, each with **Open in Dev Spaces**
+- **Keycloak biometric login** — off unless `auth.keycloak.enabled` is true
 
 ## Recommended path
 

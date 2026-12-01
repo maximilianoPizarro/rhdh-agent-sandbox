@@ -69,7 +69,7 @@ carousel: true
 <figcaption>
 <span class="slide-num">Step 07</span>
 <strong>Guest login</strong>
-<span class="desc">Open the Hub Route → sign in as <strong>Guest</strong>. Catalog, Lightspeed, MCP Chat, and Self-service templates are available.</span>
+<span class="desc">Open the Hub Route → sign in as <strong>Guest</strong>. Catalog, Intelligent Assistant, MCP Actions, and self-service templates are available. This release is Developer Hub 2.1.</span>
 </figcaption>
 </figure>
 
@@ -103,8 +103,10 @@ helm dependency update
 helm upgrade --install rhdh-agent . \
   --namespace "$(oc project -q)" \
   --set secrets.modelApiKey="$(oc whoami -t)" \
-  --set rhdh.global.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
   --timeout 20m --wait=false
 ```
+
+Chart **0.2.1** (tag `v0.2.1`) installs Developer Hub **2.1.0**. On namespace `maximilianopizarro5-dev`, also pass `--set auth.keycloak.enabled=true` and `--set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
 
 Then [Verify the install]({{ '/verify/' | relative_url }}) and run the [Golden Path journey]({{ '/journey/' | relative_url }}).

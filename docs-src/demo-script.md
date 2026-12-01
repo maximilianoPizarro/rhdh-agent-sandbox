@@ -34,7 +34,7 @@ Use **LiteMaaS Qwen** (`litemaas-qwen`) for any tool-calling step. Shared **Gran
 
 1. OpenShift Console → **Developer** perspective → your Sandbox project
 2. **+Add** → **Helm Chart** → search `rhdh-agent-sandbox` → **Install Helm Chart**
-3. Release name `rhdh-agent`, chart **0.1.11**, Form view
+3. Release name `rhdh-agent`, chart **0.2.1** (Developer Hub 2.1), Form view
 4. Set **Cluster Router Base** and **OpenShift token (shared models)** (`oc whoami -t`). Leave **LiteMaaS API key** empty if Secret `litemaas-credentials` already exists
 5. **Create** → wait until Topology group **rhdh-agent** is Ready (Hub 2/2, LiteLLM, MCP, applier, PostgreSQL)
 
@@ -42,9 +42,9 @@ Use **LiteMaaS Qwen** (`litemaas-qwen`) for any tool-calling step. Shared **Gran
 
 1. Open the Developer Hub Route → **Enter as Guest**
 2. **Catalog** → filter `mcp` → browse MCP API entities and their **Documentation**
-3. **Create** → **Deploy Agent (Golden Path)** (Python / LangGraph, `tool-agent`, model `granite`)
+3. **Create** → **Deploy Agent (Golden Path)** (Python / LangGraph, `tool-agent`, catalog model `local-cpu`)
 4. Open the new Component → **Topology** after the BuildConfig finishes (no git push)
-5. **MCP Chat** → `litemaas-qwen` → ask for `pods_list_in_namespace` in this namespace
+5. **Catalog** → API **Developer Hub MCP Actions** (`/api/mcp-actions/v1`). For tool calling, open **Intelligent Assistant** and select `litemaas-qwen`
 
 ## Part C — DevSpaces + Red Hat Security MCP (~5 min)
 

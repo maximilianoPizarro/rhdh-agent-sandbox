@@ -1,6 +1,16 @@
 # Keycloak and NeuroFace
 
-These components are registered only when `auth.keycloak.enabled` is true.
+These components are registered only when `auth.keycloak.enabled` is true. The chart default is off.
+
+## Upgrade this namespace
+
+Namespace `maximilianopizarro5-dev` is the published sandbox. Pass the router base and leave Keycloak on. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
+
+```bash
+helm upgrade --install rhdh-agent . -n maximilianopizarro5-dev \
+  --set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com \
+  --set auth.keycloak.enabled=true
+```
 
 ## Routes
 

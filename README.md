@@ -5,7 +5,7 @@
 [![Arcade Demo](https://img.shields.io/badge/demo-Arcade-purple)](https://app.arcade.software/share/TpWOUs1YMUqwoA0OxnzS)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Agent-friendly Red Hat Developer Hub** on **OpenShift Developer Sandbox** — an umbrella Helm chart that deploys a fully wired AI developer platform in a single command.
+**Agent-friendly Red Hat Developer Hub 2.1** (`appVersion` 2.1.0) on **OpenShift Developer Sandbox** — umbrella Helm chart **0.2.1** that deploys a fully wired AI developer platform in a single command. This release is Developer Hub 2.1, not the 1.x line. Chart 0.1.11 remains the frozen RHDH 1.10.3 release.
 
 Docs site: **https://maximilianopizarro.github.io/rhdh-agent-sandbox/** (Jekyll → GitHub Pages; share preview `1200×630` OG image).
 
@@ -15,12 +15,14 @@ Interactive walkthrough: **[Building Agentic AI in a Developer Sandbox](https://
 
 | Component | Description |
 |---|---|
-| **Red Hat Developer Hub** (RHDH 2.1) | Backstage portal with Guest + GitHub login, Intelligent Assistant, TechDocs, Scorecard, Kubernetes plugin |
-| **LiteLLM Proxy** | OpenAI-compatible gateway. Default model is the in-namespace **local-cpu** InferenceService (llama.cpp). Optional LiteMaaS for tool calling |
-| **OpenShift + Kubernetes MCP** | Namespace-scoped tools (ClusterIP). Not wired into Intelligent Assistant by default; the 0.5B CPU model stalls chat when MCP is on |
+| **Red Hat Developer Hub** (RHDH 2.1.0) | Backstage portal with Guest login, Intelligent Assistant, TechDocs, Scorecard, Kubernetes plugin, and the official Developer Hub icon |
+| **LiteLLM Proxy** | OpenAI-compatible gateway. Default alias is in-namespace **local-cpu** (llama.cpp). Deploy CPU model registers another alias. Optional LiteMaaS for tool calling. `secrets.maasRhdpApiKey` stays empty in git |
+| **OpenShift MCP** | Namespace-scoped ClusterIP tools. Kubernetes MCP stays off. `assistant.mcpInCore` is true; the 0.5B CPU model can stall when tool listing is on |
 | **Backstage MCP Actions** | Software Catalog + TechDocs tools on Hub Route `/api/mcp-actions/v1` |
 | **Agent Applier** | Catalog-driven BuildConfig + Deployments; Golden Path generates real LangGraph / LangChain.js / LangChain4j agents |
-| **Golden Path Templates** | Deploy Agent, DevSpaces AI Workspace, AI Service with MCP, Deploy / Remove CPU model |
+| **Golden Path Templates** | Deploy Agent, DevSpaces AI Workspace, and AI Service select a catalog model and include a default agent specification. Deploy / Remove CPU model |
+| **Devfile catalog** | Components for public repositories with a root `devfile.yaml` and an **Open in Dev Spaces** link |
+| **Keycloak biometric login** | Off unless `auth.keycloak.enabled=true` (subchart `rhbk-neuroface`) |
 | **DevSpaces + Continue** | Preinstalled Continue → LiteLLM; optional Hub MCP from the IDE |
 | **OpenClaw (optional)** | Provisioned from sandbox.redhat.com (separate `*-claw` ns); wire Hub MCP via Claw CR |
 
@@ -52,10 +54,20 @@ helm upgrade --install rhdh-agent . \
 helm repo add rhdh-agent https://maximilianopizarro.github.io/rhdh-agent-sandbox
 helm repo update
 
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox \
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.1 \
   --namespace "$(oc project -q)" \
   --set secrets.modelApiKey="$(oc whoami -t)" \
   --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --timeout 20m --wait=false
+```
+
+Published sandbox `maximilianopizarro5-dev` already has Keycloak. Pass the router base and leave Keycloak on. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
+
+```bash
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.1 \
+  --namespace maximilianopizarro5-dev \
+  --set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com \
+  --set auth.keycloak.enabled=true \
   --timeout 20m --wait=false
 ```
 
@@ -67,7 +79,7 @@ Developer Sandbox → **Helm** → install **rhdh-agent-sandbox**. Fill:
 2. **OpenShift token (shared models)** — `oc whoami -t` (password field → Secret `rhdh-agent-sandbox-secrets`)
 3. **LiteMaaS API key (tool calling)** — LiteMaaS bearer (password field → Secret `litemaas-credentials`)
 
-Leave the Kubernetes API URL empty. Leave **Git revision** empty to pin `v` + chart version (e.g. `v0.2.0`) so Golden Path DevWorkspaces clone this release (Continue + Red Hat Security MCP helper come from the chart ConfigMap; no extra form fields). Backend, LiteLLM master, and MCP tokens are auto-generated.
+Leave the Kubernetes API URL empty. Leave **Git revision** empty to pin `v` + chart version (`v0.2.1`) so Golden Path DevWorkspaces clone this release (Continue + Red Hat Security MCP helper come from the chart ConfigMap; no extra form fields). Backend, LiteLLM master, and MCP tokens are auto-generated. Leave the MaaS API key empty.
 
 ### From Artifact Hub
 
@@ -82,7 +94,7 @@ Search for **rhdh-agent-sandbox** on [artifacthub.io](https://artifacthub.io/pac
 | `secrets.modelApiKey` | OpenShift token for sandbox-shared-models oauth-proxy. Run `oc whoami -t`. Refreshes every ~24h. |
 | `rhdh.openshift.clusterRouterBase` | Cluster apps domain (e.g. `apps.rm2.thpm.p1.openshiftapps.com`) |
 | `secrets.litemaasApiKey` | LiteMaaS bearer for Hub tool calling (`litemaas-qwen`). Stored in Secret `litemaas-credentials`. Recommended for the video / MCP Chat demos. |
-| `agents.devspaces.gitRevision` | Git pin for Golden Path workspaces. Default `v` + chart version (e.g. `v0.2.0`). |
+| `agents.devspaces.gitRevision` | Git pin for Golden Path workspaces. Default `v` + chart version (`v0.2.1`). |
 
 ### Key optional parameters
 
@@ -93,18 +105,19 @@ Search for **rhdh-agent-sandbox** on [artifacthub.io](https://artifacthub.io/pac
 | `catalog.enabled` | `true` | Mount AI catalog ConfigMap |
 | `agents.enabled` | `true` | Sample agents + applier |
 | `agents.logLevel` / `agents.applier.logLevel` | `INFO` | Structured UTC logs |
-| `rhdh.enabled` | `true` | Deploy Red Hat Developer Hub |
+| `rhdh.enabled` | `true` | Deploy Red Hat Developer Hub 2.1.0 |
+| `auth.keycloak.enabled` | `false` | Keycloak biometric login. The published namespace `maximilianopizarro5-dev` sets this true |
 
 Full form: [`values.yaml`](values.yaml) + [`values.schema.json`](values.schema.json) (OpenShift Console Helm form).
 
 ## Architecture (summary)
 
 ```text
-Hub Guest ──► Developer Hub (Intelligent Assistant / Catalog / Scaffolder)
+Hub Guest ──► Developer Hub 2.1 (Intelligent Assistant / Catalog / Scaffolder)
                  │
-                 ├─► LiteLLM ──► local-cpu InferenceService (llama.cpp)
+                 ├─► LiteLLM ──► local-cpu (and aliases from Deploy CPU model)
                  ├─► LiteMaaS Qwen (optional tool calling)
-                 └─► ClusterIP OpenShift/K8s MCP (not attached to the assistant by default)
+                 └─► MCP Actions plus ClusterIP OpenShift MCP
 
 Sandbox user ──► DevSpaces Che Code + Continue ──► LiteLLM Route
                  └─► Hub Route MCP Actions (catalog/TechDocs)
@@ -145,7 +158,7 @@ curl -sk "https://$(oc get route rhdh-agent-sandbox-litellm -o jsonpath='{.spec.
 | [Production considerations](https://maximilianopizarro.github.io/rhdh-agent-sandbox/production-considerations/) | Connectivity Link, RHBK, Vault/ESO, Guardrails, TSSC, TokenRateLimit |
 | [Troubleshooting](https://maximilianopizarro.github.io/rhdh-agent-sandbox/troubleshooting/) | Common failures |
 
-Source for Pages is **`docs-src/`** (Jekyll + PatternFly). CI builds into `docs/` on `main`.
+Source for Pages is **`docs-src/`** (Jekyll + PatternFly). CI copies `files/techdocs/platform/docs` onto the home, quickstart, architecture, golden paths, and demo pages, then builds `docs/` on `main`.
 
 ## OpenClaw ↔ Hub MCP
 
@@ -153,7 +166,7 @@ OpenClaw is **not** a Developer Hub plugin. Wire Hub MCP from the Claw custom re
 
 ## Uninstall / reinstall
 
-**Chart 0.2.0 (RHDH 2.1) needs a fresh install** if the namespace still has a 0.1.x release. Embedded PostgreSQL is 18 and cannot reuse the 1.10 PostgreSQL 15 volume. Back up Secret `litemaas-credentials`, uninstall, delete leftover chart PVCs, then install. Details: [Upgrade to 0.2.0](https://maximilianopizarro.github.io/rhdh-agent-sandbox/upgrade-0.2.0/). The frozen 1.10 line stays at [v0.1.11](https://github.com/maximilianoPizarro/rhdh-agent-sandbox/releases/tag/v0.1.11).
+**Chart 0.2.1 (Developer Hub 2.1.0) needs a fresh install** if the namespace still has a 0.1.x release. Embedded PostgreSQL is 18 and cannot reuse the 1.10 PostgreSQL 15 volume. The same break shipped in 0.2.0. Back up Secret `litemaas-credentials`, uninstall, delete leftover chart PVCs, then install tag `v0.2.1`. Details: [Upgrade to 0.2.0](https://maximilianopizarro.github.io/rhdh-agent-sandbox/upgrade-0.2.0/). The frozen 1.10 line stays at [v0.1.11](https://github.com/maximilianoPizarro/rhdh-agent-sandbox/releases/tag/v0.1.11). On `maximilianopizarro5-dev`, pass `--set auth.keycloak.enabled=true` and `--set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
 
 ```bash
 oc get secret litemaas-credentials -o yaml > /tmp/litemaas-backup.yaml || true
