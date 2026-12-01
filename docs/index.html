@@ -9,8 +9,8 @@
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="Agent-friendly Developer Hub" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
-<meta name="twitter:description" property="og:description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
+<meta name="description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
+<meta name="twitter:description" property="og:description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
 <link rel="canonical" href="https://maximilianopizarro.github.io/rhdh-agent-sandbox/" />
 <meta property="og:url" content="https://maximilianopizarro.github.io/rhdh-agent-sandbox/" />
 <meta property="og:site_name" content="rhdh-agent-sandbox" />
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="Agent-friendly Developer Hub" />
 <meta name="twitter:site" content="@" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","description":"Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring.","headline":"Agent-friendly Developer Hub","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"name":"rhdh-agent-sandbox","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/"}</script>
+{"@context":"https://schema.org","@type":"WebSite","description":"Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw.","headline":"Agent-friendly Developer Hub","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"name":"rhdh-agent-sandbox","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/"}</script>
 <!-- End Jekyll SEO tag -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -279,7 +279,7 @@
     <section class="hero-section">
       <div class="hero-inner">
         <h1 class="hero-title">Agent-friendly Developer Hub</h1>
-        <p class="hero-subtitle">Umbrella Helm chart that deploys Red Hat Developer Hub 1.10.3 on OpenShift Developer Sandbox with a working agent loop</p>
+        <p class="hero-subtitle">Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with a working agent loop</p>
         <div class="hero-cta">
           <a href="/rhdh-agent-sandbox/demo-script/" class="pf-v6-c-button pf-m-primary hero-btn">Interactive demo</a>
           <a href="/rhdh-agent-sandbox/quickstart/" class="pf-v6-c-button pf-m-secondary hero-btn hero-btn--secondary">Quickstart</a>
@@ -293,7 +293,7 @@
 
 <p><img src="/rhdh-agent-sandbox/assets/diagrams/install-one-command.png" alt="Install overview" /></p>
 
-<p>This demo deploys <strong>Red Hat Developer Hub 2.1</strong> (chart 0.2.0) with Intelligent Assistant, an in-namespace CPU model, LiteLLM, Golden Paths, and DevSpaces AI on <strong>OpenShift Developer Sandbox</strong>. Chart 0.1.11 remains the frozen RHDH 1.10.3 line.</p>
+<p>This demo deploys <strong>Red Hat Developer Hub 2.1</strong> (appVersion and subchart <strong>2.1.0</strong>, chart <strong>0.2.1</strong>) with Intelligent Assistant, an in-namespace CPU model, LiteLLM, Golden Paths, and DevSpaces AI on <strong>OpenShift Developer Sandbox</strong>. It does not install Developer Hub 1.x. Chart 0.1.11 remains the frozen RHDH 1.10.3 line.</p>
 
 <h2 id="who-is-this-for">Who is this for?</h2>
 
@@ -319,10 +319,13 @@
 <h2 id="what-you-get">What you get</h2>
 
 <ul>
-  <li><strong>Developer Hub 2.1</strong> — catalog, scaffolder, TechDocs, Topology, Scorecard, Intelligent Assistant</li>
-  <li><strong>local-cpu</strong> — llama.cpp InferenceService in the namespace, exposed through LiteLLM</li>
-  <li><strong>LiteLLM</strong> — default alias <code class="language-plaintext highlighter-rouge">local-cpu</code>; optional LiteMaaS for tool calling</li>
-  <li><strong>Golden Paths</strong> — Deploy Agent, DevSpaces AI, AI Service, Deploy / Remove CPU model</li>
+  <li><strong>Developer Hub 2.1.0</strong> — catalog, scaffolder, TechDocs, Topology, Scorecard, Intelligent Assistant. The chart and the Hub Deployment use the official Developer Hub icon.</li>
+  <li><strong>local-cpu</strong> — llama.cpp InferenceService in the namespace, exposed through LiteLLM alias <code class="language-plaintext highlighter-rouge">local-cpu</code></li>
+  <li><strong>LiteLLM</strong> — default alias <code class="language-plaintext highlighter-rouge">local-cpu</code>. <strong>Deploy CPU model</strong> registers another alias, named like the model, that agents can call. Optional LiteMaaS for tool calling. <code class="language-plaintext highlighter-rouge">secrets.maasRhdpApiKey</code> stays empty in git.</li>
+  <li><strong>MCP Actions</strong> — Software Catalog and TechDocs tools on the Hub route <code class="language-plaintext highlighter-rouge">/api/mcp-actions/v1</code></li>
+  <li><strong>Golden Paths</strong> — Deploy Agent, DevSpaces AI, and AI Service select a catalog model and include a default agent specification. Deploy / Remove CPU model.</li>
+  <li><strong>Devfile catalog</strong> — Components for public repositories that ship a root <code class="language-plaintext highlighter-rouge">devfile.yaml</code>, each with <strong>Open in Dev Spaces</strong></li>
+  <li><strong>Keycloak biometric login</strong> — off unless <code class="language-plaintext highlighter-rouge">auth.keycloak.enabled</code> is true</li>
 </ul>
 
 <h2 id="recommended-path">Recommended path</h2>

@@ -9,8 +9,8 @@
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="Lightspeed and models" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
-<meta name="twitter:description" property="og:description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
+<meta name="description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
+<meta name="twitter:description" property="og:description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
 <link rel="canonical" href="https://maximilianopizarro.github.io/rhdh-agent-sandbox/lightspeed-models/" />
 <meta property="og:url" content="https://maximilianopizarro.github.io/rhdh-agent-sandbox/lightspeed-models/" />
 <meta property="og:site_name" content="rhdh-agent-sandbox" />
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="Lightspeed and models" />
 <meta name="twitter:site" content="@" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring.","headline":"Lightspeed and models","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/lightspeed-models/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw.","headline":"Lightspeed and models","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/lightspeed-models/"}</script>
 <!-- End Jekyll SEO tag -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -281,7 +281,7 @@
         <h1 id="lightspeed-and-models">Lightspeed and models</h1>
 
 <blockquote>
-  <p><strong>0.2.0:</strong> Default model is in-namespace InferenceService <code class="language-plaintext highlighter-rouge">local-cpu</code> (llama.cpp). Shared <code class="language-plaintext highlighter-rouge">sandbox-shared-models</code> granite/qwen are no longer assumed. Intelligent Assistant replaces Lightspeed at <code class="language-plaintext highlighter-rouge">/intelligent-assistant</code>.</p>
+  <p><strong>Chart 0.2.1 / Developer Hub 2.1.0:</strong> Default model is in-namespace InferenceService <code class="language-plaintext highlighter-rouge">local-cpu</code> (llama.cpp), exposed as LiteLLM alias <code class="language-plaintext highlighter-rouge">local-cpu</code>. <strong>Deploy CPU model</strong> registers another alias with the model name. Shared <code class="language-plaintext highlighter-rouge">sandbox-shared-models</code> granite/qwen are not configured. Intelligent Assistant is at <code class="language-plaintext highlighter-rouge">/intelligent-assistant</code>. Keycloak biometric login stays off unless <code class="language-plaintext highlighter-rouge">auth.keycloak.enabled</code> is true.</p>
 </blockquote>
 
 <h2 id="model-aliases">Model aliases</h2>
@@ -298,13 +298,13 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">granite</code></td>
-      <td><code class="language-plaintext highlighter-rouge">isvc-granite-31-8b-fp8</code> in <code class="language-plaintext highlighter-rouge">sandbox-shared-models</code></td>
+      <td><code class="language-plaintext highlighter-rouge">local-cpu</code></td>
+      <td>In-namespace InferenceService <code class="language-plaintext highlighter-rouge">local-cpu</code> (llama.cpp). Default</td>
       <td>Dropped (chat-only)</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">qwen3</code></td>
-      <td><code class="language-plaintext highlighter-rouge">isvc-qwen3-8b-fp8</code> in <code class="language-plaintext highlighter-rouge">sandbox-shared-models</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;model name&gt;</code></td>
+      <td>InferenceService from <strong>Deploy CPU model</strong>. Alias equals the catalog name</td>
       <td>Dropped (chat-only)</td>
     </tr>
     <tr>
@@ -312,10 +312,15 @@
       <td>LiteMaaS <code class="language-plaintext highlighter-rouge">Qwen3.6-35B-A3B</code></td>
       <td><strong>ON</strong> (function calling)</td>
     </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deepseek-r1-qwen-14b</code></td>
+      <td>Red Hat MaaS <code class="language-plaintext highlighter-rouge">openai/deepseek-r1-distill-qwen-14b</code></td>
+      <td><strong>ON</strong> (function calling). <code class="language-plaintext highlighter-rouge">secrets.maasRhdpApiKey</code> stays empty in git</td>
+    </tr>
   </tbody>
 </table>
 
-<p>In the Lightspeed UI / llama-stack, models appear as <strong><code class="language-plaintext highlighter-rouge">vllm/granite</code></strong>, <strong><code class="language-plaintext highlighter-rouge">vllm/qwen3</code></strong>, and <strong><code class="language-plaintext highlighter-rouge">vllm/litemaas-qwen</code></strong>. MCP Chat defaults to <code class="language-plaintext highlighter-rouge">litemaas-qwen</code> for tool demos. See the <a href="/rhdh-agent-sandbox/tool-calling-journey/">Hub tool calling journey</a>.</p>
+<p>Intelligent Assistant lists <strong><code class="language-plaintext highlighter-rouge">vllm/local-cpu</code></strong>, <strong><code class="language-plaintext highlighter-rouge">vllm/litemaas-qwen</code></strong>, and <strong><code class="language-plaintext highlighter-rouge">vllm/deepseek-r1-qwen-14b</code></strong>. Use <code class="language-plaintext highlighter-rouge">litemaas-qwen</code> for tool demos. See the <a href="/rhdh-agent-sandbox/tool-calling-journey/">Hub tool calling journey</a>.</p>
 
 <h2 id="how-hub-lightspeed-is-wired">How Hub Lightspeed is wired</h2>
 
@@ -354,10 +359,10 @@
     <p><strong>Do not set <code class="language-plaintext highlighter-rouge">ENABLE_OPENAI</code></strong>. That provider targets api.openai.com and will break model refresh with a 401 on a LiteLLM-shaped key.</p>
   </li>
   <li>
-    <p><strong>appConfig</strong> (<code class="language-plaintext highlighter-rouge">values.yaml</code> → <code class="language-plaintext highlighter-rouge">rhdh.upstream.backstage.appConfig.lightspeed</code>):</p>
+    <p><strong>appConfig</strong> (<code class="language-plaintext highlighter-rouge">values.yaml</code> → <code class="language-plaintext highlighter-rouge">rhdh.upstream.backstage.appConfig.intelligent-assistant</code>):</p>
 
     <ul>
-      <li><code class="language-plaintext highlighter-rouge">servers</code>: <code class="language-plaintext highlighter-rouge">vllm/granite</code>, <code class="language-plaintext highlighter-rouge">vllm/qwen3</code> → LiteLLM Service URL</li>
+      <li><code class="language-plaintext highlighter-rouge">servers</code>: <code class="language-plaintext highlighter-rouge">vllm/local-cpu</code>, <code class="language-plaintext highlighter-rouge">vllm/litemaas-qwen</code>, <code class="language-plaintext highlighter-rouge">vllm/deepseek-r1-qwen-14b</code> → LiteLLM Service URL</li>
       <li><code class="language-plaintext highlighter-rouge">mcpServers</code>: <code class="language-plaintext highlighter-rouge">mcp-integration-tools</code> with <code class="language-plaintext highlighter-rouge">${MCP_TOKEN}</code></li>
     </ul>
   </li>
@@ -374,7 +379,7 @@
 
 <h2 id="litellm-behaviour-on-sandbox">LiteLLM behaviour on Sandbox</h2>
 
-<p>Shared Granite/Qwen reject <code class="language-plaintext highlighter-rouge">tool_choice=auto</code> (they are not started with <code class="language-plaintext highlighter-rouge">--enable-auto-tool-choice</code>). For those aliases the chart sets:</p>
+<p><code class="language-plaintext highlighter-rouge">local-cpu</code> and Deploy CPU model aliases drop tool parameters. For those aliases the chart sets:</p>
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">supports_function_calling: false</code></li>
@@ -383,11 +388,11 @@
 
 <p>Without that, Lightspeed returns HTTP 200 with an empty stream and <code class="language-plaintext highlighter-rouge">Error while obtaining answer</code> in <code class="language-plaintext highlighter-rouge">lightspeed-core</code> logs.</p>
 
-<p>For <strong>tool calling</strong> in Hub Lightspeed / MCP Chat, use <strong><code class="language-plaintext highlighter-rouge">litemaas-qwen</code></strong>. On the OpenShift Console Helm form, paste the LiteMaaS bearer into <strong>LiteMaaS API key (tool calling)</strong> (<code class="language-plaintext highlighter-rouge">secrets.litemaasApiKey</code>). The chart stores it in Secret <code class="language-plaintext highlighter-rouge">litemaas-credentials</code> (key <code class="language-plaintext highlighter-rouge">api-key</code>) and mounts it as <code class="language-plaintext highlighter-rouge">LITEMAAS_API_KEY</code> into LiteLLM — never commit the key to git. Upgrades with an empty form field keep the live Secret.</p>
+<p>For <strong>tool calling</strong> in Intelligent Assistant, use <strong><code class="language-plaintext highlighter-rouge">litemaas-qwen</code></strong>. On the OpenShift Console Helm form, paste the LiteMaaS bearer into <strong>LiteMaaS API key (tool calling)</strong> (<code class="language-plaintext highlighter-rouge">secrets.litemaasApiKey</code>). The chart stores it in Secret <code class="language-plaintext highlighter-rouge">litemaas-credentials</code> (key <code class="language-plaintext highlighter-rouge">api-key</code>) and mounts it as <code class="language-plaintext highlighter-rouge">LITEMAAS_API_KEY</code> into LiteLLM — never commit the key to git. Leave <code class="language-plaintext highlighter-rouge">secrets.maasRhdpApiKey</code> empty. Upgrades with an empty form field keep the live Secret.</p>
 
 <h2 id="devspaces-continue">DevSpaces Continue</h2>
 
-<p>The chart creates Secret <strong><code class="language-plaintext highlighter-rouge">rhdh-agent-sandbox-continue</code></strong> with <code class="language-plaintext highlighter-rouge">LITELLM_API_BASE</code>, <code class="language-plaintext highlighter-rouge">LITELLM_API_KEY</code>, and <code class="language-plaintext highlighter-rouge">HUB_MCP_URL</code>. Devfile <code class="language-plaintext highlighter-rouge">wire-continue</code> writes Continue <strong>2.x</strong> <code class="language-plaintext highlighter-rouge">~/.continue/config.yaml</code> (models <code class="language-plaintext highlighter-rouge">granite</code> / <code class="language-plaintext highlighter-rouge">qwen3</code> / <code class="language-plaintext highlighter-rouge">litemaas-qwen</code>, plus <code class="language-plaintext highlighter-rouge">red-hat-security</code> and <code class="language-plaintext highlighter-rouge">hub-mcp-actions</code>). See <a href="/rhdh-agent-sandbox/devspaces-ai/">DevSpaces AI</a>.</p>
+<p>The chart creates Secret <strong><code class="language-plaintext highlighter-rouge">rhdh-agent-sandbox-continue</code></strong> with <code class="language-plaintext highlighter-rouge">LITELLM_API_BASE</code>, <code class="language-plaintext highlighter-rouge">LITELLM_API_KEY</code>, and <code class="language-plaintext highlighter-rouge">HUB_MCP_URL</code>. Devfile <code class="language-plaintext highlighter-rouge">wire-continue</code> writes Continue <strong>2.x</strong> <code class="language-plaintext highlighter-rouge">~/.continue/config.yaml</code> (models <code class="language-plaintext highlighter-rouge">local-cpu</code> and <code class="language-plaintext highlighter-rouge">litemaas-qwen</code>, plus <code class="language-plaintext highlighter-rouge">red-hat-security</code> and <code class="language-plaintext highlighter-rouge">hub-mcp-actions</code>). See <a href="/rhdh-agent-sandbox/devspaces-ai/">DevSpaces AI</a>.</p>
 
 <h2 id="refresh-model-token-24h">Refresh model token (~24h)</h2>
 
@@ -406,7 +411,7 @@ curl <span class="nt">-sk</span> <span class="s2">"https://</span><span class="k
 curl <span class="nt">-sk</span> <span class="s2">"https://</span><span class="k">${</span><span class="nv">ROUTE</span><span class="k">}</span><span class="s2">/v1/chat/completions"</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="k">${</span><span class="nv">KEY</span><span class="k">}</span><span class="s2">"</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
-  <span class="nt">-d</span> <span class="s1">'{"model":"granite","messages":[{"role":"user","content":"Say hi"}],"max_tokens":16}'</span>
+  <span class="nt">-d</span> <span class="s1">'{"model":"local-cpu","messages":[{"role":"user","content":"Say hi"}],"max_tokens":16}'</span>
 </code></pre></div></div>
 
 <p>Full checklist: <a href="/rhdh-agent-sandbox/verify/">Verify the install</a>.</p>

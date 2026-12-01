@@ -9,8 +9,8 @@
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="Interactive demo" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
-<meta name="twitter:description" property="og:description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
+<meta name="description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
+<meta name="twitter:description" property="og:description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
 <link rel="canonical" href="https://maximilianopizarro.github.io/rhdh-agent-sandbox/demo-script/" />
 <meta property="og:url" content="https://maximilianopizarro.github.io/rhdh-agent-sandbox/demo-script/" />
 <meta property="og:site_name" content="rhdh-agent-sandbox" />
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="Interactive demo" />
 <meta name="twitter:site" content="@" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring.","headline":"Interactive demo","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/demo-script/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw.","headline":"Interactive demo","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/demo-script/"}</script>
 <!-- End Jekyll SEO tag -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -300,7 +300,7 @@
 <ol>
   <li>OpenShift Console → <strong>Developer</strong> perspective → your Sandbox project</li>
   <li><strong>+Add</strong> → <strong>Helm Chart</strong> → search <code class="language-plaintext highlighter-rouge">rhdh-agent-sandbox</code> → <strong>Install Helm Chart</strong></li>
-  <li>Release name <code class="language-plaintext highlighter-rouge">rhdh-agent</code>, chart <strong>0.1.11</strong>, Form view</li>
+  <li>Release name <code class="language-plaintext highlighter-rouge">rhdh-agent</code>, chart <strong>0.2.1</strong> (Developer Hub 2.1), Form view</li>
   <li>Set <strong>Cluster Router Base</strong> and <strong>OpenShift token (shared models)</strong> (<code class="language-plaintext highlighter-rouge">oc whoami -t</code>). Leave <strong>LiteMaaS API key</strong> empty if Secret <code class="language-plaintext highlighter-rouge">litemaas-credentials</code> already exists</li>
   <li><strong>Create</strong> → wait until Topology group <strong>rhdh-agent</strong> is Ready (Hub 2/2, LiteLLM, MCP, applier, PostgreSQL)</li>
 </ol>
@@ -310,9 +310,9 @@
 <ol>
   <li>Open the Developer Hub Route → <strong>Enter as Guest</strong></li>
   <li><strong>Catalog</strong> → filter <code class="language-plaintext highlighter-rouge">mcp</code> → browse MCP API entities and their <strong>Documentation</strong></li>
-  <li><strong>Create</strong> → <strong>Deploy Agent (Golden Path)</strong> (Python / LangGraph, <code class="language-plaintext highlighter-rouge">tool-agent</code>, model <code class="language-plaintext highlighter-rouge">granite</code>)</li>
+  <li><strong>Create</strong> → <strong>Deploy Agent (Golden Path)</strong> (Python / LangGraph, <code class="language-plaintext highlighter-rouge">tool-agent</code>, catalog model <code class="language-plaintext highlighter-rouge">local-cpu</code>)</li>
   <li>Open the new Component → <strong>Topology</strong> after the BuildConfig finishes (no git push)</li>
-  <li><strong>MCP Chat</strong> → <code class="language-plaintext highlighter-rouge">litemaas-qwen</code> → ask for <code class="language-plaintext highlighter-rouge">pods_list_in_namespace</code> in this namespace</li>
+  <li><strong>Catalog</strong> → API <strong>Developer Hub MCP Actions</strong> (<code class="language-plaintext highlighter-rouge">/api/mcp-actions/v1</code>). For tool calling, open <strong>Intelligent Assistant</strong> and select <code class="language-plaintext highlighter-rouge">litemaas-qwen</code></li>
 </ol>
 
 <h2 id="part-c--devspaces--red-hat-security-mcp-5-min">Part C — DevSpaces + Red Hat Security MCP (~5 min)</h2>

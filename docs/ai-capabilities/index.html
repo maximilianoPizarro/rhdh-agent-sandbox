@@ -9,8 +9,8 @@
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="AI capabilities" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
-<meta name="twitter:description" property="og:description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
+<meta name="description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
+<meta name="twitter:description" property="og:description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
 <link rel="canonical" href="https://maximilianopizarro.github.io/rhdh-agent-sandbox/ai-capabilities/" />
 <meta property="og:url" content="https://maximilianopizarro.github.io/rhdh-agent-sandbox/ai-capabilities/" />
 <meta property="og:site_name" content="rhdh-agent-sandbox" />
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="AI capabilities" />
 <meta name="twitter:site" content="@" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring.","headline":"AI capabilities","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/ai-capabilities/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw.","headline":"AI capabilities","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/ai-capabilities/"}</script>
 <!-- End Jekyll SEO tag -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -294,11 +294,11 @@
   <tbody>
     <tr>
       <td>Multi-model chat</td>
-      <td>Lightspeed → LiteLLM → Granite / Qwen</td>
+      <td>Intelligent Assistant → LiteLLM → <code class="language-plaintext highlighter-rouge">local-cpu</code> (default). Optional <code class="language-plaintext highlighter-rouge">litemaas-qwen</code> and <code class="language-plaintext highlighter-rouge">deepseek-r1-qwen-14b</code></td>
     </tr>
     <tr>
-      <td>In-Hub MCP chat</td>
-      <td>MCP Chat plugin → LiteLLM + mcp-actions</td>
+      <td>In-Hub MCP</td>
+      <td>MCP Actions at <code class="language-plaintext highlighter-rouge">/api/mcp-actions/v1</code> (catalog and TechDocs tools)</td>
     </tr>
     <tr>
       <td>Knowledge in Hub</td>
@@ -317,8 +317,8 @@
       <td>mcp-actions-backend + software-catalog / TechDocs MCP extras</td>
     </tr>
     <tr>
-      <td>OpenShift / K8s MCP</td>
-      <td>Chart-deployed MCP servers (Lightspeed + DevSpaces)</td>
+      <td>OpenShift MCP</td>
+      <td>ClusterIP subchart. Kubernetes MCP stays off (<code class="language-plaintext highlighter-rouge">mcp.kubernetes.enabled</code> is false)</td>
     </tr>
     <tr>
       <td>MCP discovery</td>
@@ -330,7 +330,15 @@
     </tr>
     <tr>
       <td>Golden Path agents</td>
-      <td>Deploy Agent template → catalog Component + BuildConfig + Deployment (no git push)</td>
+      <td>Deploy Agent, DevSpaces, and AI Service select a catalog model and include a default agent specification</td>
+    </tr>
+    <tr>
+      <td>CPU model alias</td>
+      <td>Deploy CPU model registers a LiteLLM alias with the model name</td>
+    </tr>
+    <tr>
+      <td>Devfile catalog</td>
+      <td>Public Devfile repositories with <strong>Open in Dev Spaces</strong></td>
     </tr>
     <tr>
       <td>DevSpaces workspace</td>
@@ -345,7 +353,7 @@
 
 <h2 id="community-ai-plugins-backstage">Community AI plugins (Backstage)</h2>
 
-<p>These are real <a href="https://backstage.io/plugins">Backstage community plugins</a> loaded as RHDH 1.10 <strong>dynamic plugins</strong> from <code class="language-plaintext highlighter-rouge">ghcr.io/redhat-developer/rhdh-plugin-export-overlays</code> (source: <a href="https://github.com/backstage/community-plugins">backstage/community-plugins</a> / Backstage core).</p>
+<p>These are real <a href="https://backstage.io/plugins">Backstage community plugins</a> loaded as Developer Hub <strong>2.1</strong> dynamic plugins (Backstage 1.54.9) from <code class="language-plaintext highlighter-rouge">ghcr.io/redhat-developer/rhdh-plugin-export-overlays</code> (source: <a href="https://github.com/backstage/community-plugins">backstage/community-plugins</a> / Backstage core).</p>
 
 <table>
   <thead>
@@ -358,33 +366,23 @@
   <tbody>
     <tr>
       <td>MCP Actions Backend</td>
-      <td><code class="language-plaintext highlighter-rouge">backstage-plugin-mcp-actions-backend:bs_1.49.4__0.1.11</code></td>
+      <td><code class="language-plaintext highlighter-rouge">backstage-plugin-mcp-actions-backend:bs_1.54.9__0.2.1</code></td>
       <td>Streamable HTTP MCP server at <code class="language-plaintext highlighter-rouge">/api/mcp-actions/v1</code></td>
     </tr>
     <tr>
       <td>Software Catalog MCP extras</td>
-      <td><code class="language-plaintext highlighter-rouge">…software-catalog-mcp-extras:bs_1.49.4__0.2.2</code></td>
-      <td>Catalog tools for mcp-actions</td>
+      <td><code class="language-plaintext highlighter-rouge">…software-catalog-mcp-extras:bs_1.54.9__0.2.5</code></td>
+      <td>Catalog tools for MCP Actions</td>
     </tr>
     <tr>
       <td>TechDocs MCP extras</td>
-      <td><code class="language-plaintext highlighter-rouge">…techdocs-mcp-extras:bs_1.49.4__0.2.3</code></td>
-      <td>TechDocs tools for mcp-actions</td>
-    </tr>
-    <tr>
-      <td>MCP Chat (frontend)</td>
-      <td><code class="language-plaintext highlighter-rouge">backstage-community-plugin-mcp-chat:bs_1.49.4__0.6.0</code></td>
-      <td>Hub UI tab at <code class="language-plaintext highlighter-rouge">/mcp-chat</code></td>
-    </tr>
-    <tr>
-      <td>MCP Chat (backend)</td>
-      <td><code class="language-plaintext highlighter-rouge">backstage-community-plugin-mcp-chat-backend:bs_1.49.4__0.8.0</code></td>
-      <td>Chat API → LiteLLM + MCP servers</td>
+      <td><code class="language-plaintext highlighter-rouge">…techdocs-mcp-extras:bs_1.54.9__0.2.6</code></td>
+      <td>TechDocs tools for MCP Actions</td>
     </tr>
   </tbody>
 </table>
 
-<p>After install, open <strong>MCP Chat</strong> in the Hub sidebar. Provider defaults to LiteLLM (<code class="language-plaintext highlighter-rouge">litemaas-qwen</code> for tool demos). MCP Chat connects to OpenShift MCP, Kubernetes MCP, and Hub mcp-actions (catalog / TechDocs extras). External MCP clients (Cursor, Continue) can call <code class="language-plaintext highlighter-rouge">https://&lt;hub-route&gt;/api/mcp-actions/v1</code> with the <code class="language-plaintext highlighter-rouge">mcp-token</code> from the chart secret.</p>
+<p>After install, open <strong>Intelligent Assistant</strong> at <code class="language-plaintext highlighter-rouge">/intelligent-assistant</code>. External MCP clients (Cursor, Continue) call <code class="language-plaintext highlighter-rouge">https://&lt;hub-route&gt;/api/mcp-actions/v1</code> with the <code class="language-plaintext highlighter-rouge">mcp-token</code> from the chart secret. The MCP Chat sidebar plugin is not installed (<code class="language-plaintext highlighter-rouge">hub.plugins.mcpChat</code> is false).</p>
 
 <h3 id="tool-calling">Tool calling</h3>
 
@@ -398,14 +396,19 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">granite</code> / <code class="language-plaintext highlighter-rouge">qwen3</code></td>
+      <td><code class="language-plaintext highlighter-rouge">local-cpu</code> and Deploy CPU model aliases</td>
       <td>Dropped by LiteLLM (chat-only)</td>
-      <td>Everyday Hub chat</td>
+      <td>Default Hub chat</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">litemaas-qwen</code> (LiteMaaS Qwen3.6-35B-A3B)</td>
       <td>ON</td>
-      <td>Lightspeed + MCP Chat demos — see <a href="/rhdh-agent-sandbox/tool-calling-journey/">Hub tool calling journey</a></td>
+      <td>Intelligent Assistant tool demos — see <a href="/rhdh-agent-sandbox/tool-calling-journey/">Hub tool calling journey</a></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deepseek-r1-qwen-14b</code></td>
+      <td>ON</td>
+      <td>Intelligent Assistant. Leave <code class="language-plaintext highlighter-rouge">secrets.maasRhdpApiKey</code> empty in git</td>
     </tr>
     <tr>
       <td>OpenClaw + LiteMaaS</td>
@@ -415,7 +418,7 @@
   </tbody>
 </table>
 
-<p>Store the LiteMaaS key only in Secret <code class="language-plaintext highlighter-rouge">litemaas-credentials</code> (never in git).</p>
+<p>Store the LiteMaaS key only in Secret <code class="language-plaintext highlighter-rouge">litemaas-credentials</code> (never in git). Leave <code class="language-plaintext highlighter-rouge">secrets.maasRhdpApiKey</code> empty in every sample.</p>
 
 <h3 id="evaluated-and-not-included">Evaluated and not included</h3>
 
@@ -427,6 +430,10 @@
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td>MCP Chat</td>
+      <td><code class="language-plaintext highlighter-rouge">hub.plugins.mcpChat</code> is false on Developer Hub 2.1. Intelligent Assistant replaces that tab</td>
+    </tr>
     <tr>
       <td>Agent Forge</td>
       <td>Inactive in the plugin directory; needs external CAIPE platform</td>
@@ -472,7 +479,15 @@
     </tr>
     <tr>
       <td>Templates</td>
-      <td>Deploy Agent, DevSpaces AI Workspace, AI Service with MCP wiring</td>
+      <td>Deploy Agent, DevSpaces AI Workspace, AI Service, Deploy / Remove CPU model</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">spec.type: model</code></td>
+      <td><code class="language-plaintext highlighter-rouge">local-cpu</code> and models registered by Deploy CPU model</td>
+    </tr>
+    <tr>
+      <td>tag <code class="language-plaintext highlighter-rouge">devfile</code></td>
+      <td>Public Devfile repositories with <strong>Open in Dev Spaces</strong></td>
     </tr>
     <tr>
       <td>tag <code class="language-plaintext highlighter-rouge">agent</code></td>

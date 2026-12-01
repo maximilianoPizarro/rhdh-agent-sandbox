@@ -1,4 +1,4 @@
-<!-- Chart 0.2.0 / RHDH 2.1: fresh install required (PG18). Default model is local-cpu InferenceService. -->
+<!-- Chart 0.2.1 / RHDH 2.1.0: fresh install required from 0.1.x (PG18). Default model is local-cpu InferenceService. -->
 ---
 title: Troubleshooting
 ---
@@ -35,12 +35,15 @@ Chart template: `templates/hub-egress-networkpolicy.yaml`.
 
 ## Intelligent Assistant UI opens but chat never answers
 
-With `local-cpu` (tiny GGUF), LCORE MCP tool listing overwhelms the model and the UI stream stalls or dies (`Exceeded maximum output retries`). Default chart sets `assistant.mcpInCore: false` and empty `intelligent-assistant.mcpServers` so chat works and the UI does not show **mcp-integration-tools Failed / Server has no URL**. Re-enable MCP in LCORE only with a tool-capable model (both flags together):
+With `local-cpu` (tiny GGUF), LCORE MCP tool listing can stall the UI stream (`Exceeded maximum output retries`). Chart `values.yaml` sets `assistant.mcpInCore: true`, so Intelligent Assistant lists MCP Actions (and OpenShift MCP when that subchart is on). If chat never answers on `local-cpu`, set `assistant.mcpInCore=false` on the same upgrade that passes the router base, or switch to a tool-capable alias such as `litemaas-qwen`.
 
 ```bash
-helm upgrade ... --set assistant.mcpInCore=true \
-  --set-json 'rhdh.upstream.backstage.appConfig.intelligent-assistant.mcpServers=[{"name":"mcp-integration-tools","token":"${MCP_TOKEN}"}]'
+helm upgrade rhdh-agent . \
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
+  --set assistant.mcpInCore=false
 ```
+
+On namespace `maximilianopizarro5-dev`, also pass `--set auth.keycloak.enabled=true` and `--set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
 
 ## Lightspeed chat empty / “Error while processing query”
 
@@ -56,7 +59,7 @@ oc logs "$HUB" -c lightspeed-core --tail=100
 | `tool_choice=auto` / BadRequest from Granite | Chart must set `supports_function_calling: false` + drop tool params in LiteLLM ConfigMap. Re-upgrade chart. |
 | `Incorrect API key` / OpenAI provider | Remove `ENABLE_OPENAI` / `OPENAI_*` from the secret. Only `ENABLE_VLLM=true` + `VLLM_URL` → LiteLLM. |
 | `model-api-key` is `replace-me` | Patch token (above) and restart LiteLLM. Helm preserves the key when you pass `--set secrets.modelApiKey=…` or when the existing secret already has a real value. |
-| Wrong model id | Use provider `vllm` + model `granite` (UI: `vllm/granite`). |
+| Wrong model id | Use provider `vllm` + model `local-cpu` (UI: `vllm/local-cpu`). |
 
 ## LiteLLM OOMKilled / CrashLoopBackOff
 
@@ -72,9 +75,18 @@ oc set resources deploy/rhdh-agent-sandbox-litellm \
 
 ```bash
 helm upgrade rhdh-agent . \
-  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
-  --reuse-values
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com
 ```
+
+On namespace `maximilianopizarro5-dev`, pass both sets on the same command. Do not use `--reuse-values` alone.
+
+```bash
+helm upgrade rhdh-agent . -n maximilianopizarro5-dev \
+  --set rhdh.openshift.clusterRouterBase=apps.rm2.thpm.p1.openshiftapps.com \
+  --set auth.keycloak.enabled=true
+```
+
+Leave `secrets.maasRhdpApiKey` empty.
 
 ## Pods Pending / quota
 
@@ -86,9 +98,11 @@ Mitigations:
 
 ```bash
 helm upgrade rhdh-agent . \
-  --reuse-values \
+  --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
   --set mcp.kubernetes.enabled=false
 ```
+
+On `maximilianopizarro5-dev`, also pass `--set auth.keycloak.enabled=true` and router base `apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone.
 
 Stop DevSpaces workspaces. Lower Hub memory in `values.yaml` if needed.
 
@@ -126,6 +140,8 @@ helm upgrade rhdh-agent . \
   --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com
 oc rollout status deploy/rhdh-agent-developer-hub
 ```
+
+On `maximilianopizarro5-dev`, add `--set auth.keycloak.enabled=true` and set the router base to `apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
 
 ## Catalog entities missing
 
@@ -294,7 +310,7 @@ oc rollout restart deploy/rhdh-agent-sandbox-developer-hub
 
 ## Reinstall (Helm only)
 
-Prefer `helm upgrade --install` with a fresh `oc whoami -t`. That preserves chart secrets and the Postgres PVC.
+Prefer `helm upgrade --install` of chart **0.2.1** (Developer Hub 2.1.0) with a fresh `oc whoami -t`. That preserves chart secrets and a PostgreSQL 18 volume. A 0.1.x namespace still needs the fresh install on [Upgrade to 0.2.0]({{ '/upgrade-0.2.0/' | relative_url }}) because PostgreSQL 15 cannot be reused.
 
 To uninstall and install again from the **published Helm repo** (chart 0.1.4+ runs a pre-delete cleanup hook):
 
@@ -302,12 +318,14 @@ To uninstall and install again from the **published Helm repo** (chart 0.1.4+ ru
 helm uninstall rhdh-agent -n "$(oc project -q)"
 export MODEL_API_KEY=$(oc whoami -t)
 helm repo update
-helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.1.11 \
+helm upgrade --install rhdh-agent rhdh-agent/rhdh-agent-sandbox --version 0.2.1 \
   -n "$(oc project -q)" \
   --set secrets.modelApiKey="$MODEL_API_KEY" \
   --set rhdh.openshift.clusterRouterBase=apps.<your-sandbox>.openshiftapps.com \
   --timeout 20m --wait=false
 ```
+
+On `maximilianopizarro5-dev`, add `--set auth.keycloak.enabled=true` and set the router base to `apps.rm2.thpm.p1.openshiftapps.com`. Do not use `--reuse-values` alone. Leave `secrets.maasRhdpApiKey` empty.
 
 Then [Verify the install]({{ '/verify/' | relative_url }}).
 

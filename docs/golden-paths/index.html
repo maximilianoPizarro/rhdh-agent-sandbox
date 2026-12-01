@@ -9,8 +9,8 @@
 <meta name="generator" content="Jekyll v4.4.1" />
 <meta property="og:title" content="Golden Paths" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
-<meta name="twitter:description" property="og:description" content="Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring." />
+<meta name="description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
+<meta name="twitter:description" property="og:description" content="Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw." />
 <link rel="canonical" href="https://maximilianopizarro.github.io/rhdh-agent-sandbox/golden-paths/" />
 <meta property="og:url" content="https://maximilianopizarro.github.io/rhdh-agent-sandbox/golden-paths/" />
 <meta property="og:site_name" content="rhdh-agent-sandbox" />
@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="Golden Paths" />
 <meta name="twitter:site" content="@" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart that deploys Red Hat Developer Hub on OpenShift Developer Sandbox with Lightspeed, LiteLLM, MCP tools, Golden Paths, DevSpaces Continue, and optional OpenClaw → Hub MCP wiring.","headline":"Golden Paths","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/golden-paths/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"Umbrella Helm chart 0.2.1 that deploys Red Hat Developer Hub 2.1 on OpenShift Developer Sandbox with Intelligent Assistant, LiteLLM, MCP Actions, Golden Paths, DevSpaces, and optional OpenClaw.","headline":"Golden Paths","image":{"width":1200,"height":630,"alt":"Developer Hub Agent Sandbox — OpenShift, Lightspeed, MCP, DevSpaces, OpenClaw","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png","@type":"imageObject"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/assets/brand/og-preview.png"}},"url":"https://maximilianopizarro.github.io/rhdh-agent-sandbox/golden-paths/"}</script>
 <!-- End Jekyll SEO tag -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -286,6 +286,8 @@
 
 <ul>
   <li>Registers a catalog Component with <code class="language-plaintext highlighter-rouge">managed-agent=true</code> and <code class="language-plaintext highlighter-rouge">build=true</code></li>
+  <li><strong>Model</strong> is a catalog picker (<code class="language-plaintext highlighter-rouge">spec.type: model</code>). <code class="language-plaintext highlighter-rouge">local-cpu</code> ships with the chart. Deploy CPU model adds entries.</li>
+  <li>The form includes a default agent specification you can edit before you run it</li>
   <li>agentSpec may include colons (chart 0.1.11 quotes catalog YAML so Verify does not time out)</li>
   <li>agent-applier builds from chart skeleton sources</li>
   <li>Component page: <strong>Topology</strong> + per-agent <strong>Documentation</strong></li>
@@ -294,15 +296,15 @@
 
 <h2 id="devspaces-ai-workspace">DevSpaces AI Workspace</h2>
 
-<p>Creates a started DevWorkspace with Continue → LiteLLM for the selected language.</p>
+<p>Creates a started DevWorkspace with Continue → LiteLLM for the selected language. The model list is the same catalog picker (<code class="language-plaintext highlighter-rouge">local-cpu</code> by default).</p>
 
 <h2 id="ai-service-with-mcp-wiring">AI Service with MCP wiring</h2>
 
-<p>Deploys a small HTTP service with <code class="language-plaintext highlighter-rouge">/mcp/smoke</code> calling Kubernetes + OpenShift MCP.</p>
+<p>Deploys a small HTTP service that calls the selected catalog model through LiteLLM, with <code class="language-plaintext highlighter-rouge">/mcp/smoke</code> for OpenShift MCP.</p>
 
 <h2 id="deploy-cpu-model--remove-cpu-model">Deploy CPU model / Remove CPU model</h2>
 
-<p>Creates one extra llama.cpp InferenceService besides the chart model <code class="language-plaintext highlighter-rouge">local-cpu</code>. The form lists GGUF files that fit a 1Gi emptyDir, 1 CPU, and 2Gi/3Gi memory, and a disabled list of files that do not. Sandbox GPU quota is 0.</p>
+<p>Creates one extra llama.cpp InferenceService besides the chart model <code class="language-plaintext highlighter-rouge">local-cpu</code>. The form lists GGUF files that fit a 1Gi emptyDir, 1 CPU, and 2Gi/3Gi memory, and a disabled list of files that do not. Sandbox GPU quota is 0. The agent-applier registers a LiteLLM alias with the same name as the model so later Golden Paths can select it.</p>
 
 <p>Remove drops that model from the registered catalog. The agent-applier then deletes the InferenceService, ServingRuntime, route, and catalog component. <code class="language-plaintext highlighter-rouge">local-cpu</code> stays.</p>
 
@@ -310,7 +312,7 @@
 
 <p>Run from Hub → <strong>Create</strong> → pick a template → follow the task log.</p>
 
-<p>See the <a href="https://app.arcade.software/share/TpWOUs1YMUqwoA0OxnzS">Arcade demo</a> for an end-to-end click-through of Helm install, Deploy Agent, MCP Chat, and DevSpaces Security MCP.</p>
+<p>See the <a href="https://app.arcade.software/share/TpWOUs1YMUqwoA0OxnzS">Arcade demo</a> for an end-to-end click-through of Helm install, Deploy Agent, Intelligent Assistant, and DevSpaces Security MCP.</p>
 
       </div>
     </section>
