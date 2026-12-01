@@ -173,33 +173,42 @@ data:
     g, user:default/{{ $user.username }}, role:default/{{ $user.role }}
     g, group:default/developers, role:default/{{ $user.role }}
 {{- if .Values.auth.keycloak.enabled }}
+# Keycloak start-dev keeps the realm in the container filesystem and re-imports
+# rhbk-neuroface-realm on every new pod. That import has no Developer Hub client.
+# A Helm hook would not run again after that pod is replaced, so this Deployment
+# recreates the OIDC client and user whenever they disappear.
 ---
-apiVersion: batch/v1
-kind: Job
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   name: {{ $fullname }}-keycloak-bootstrap
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "rhdh-agent-sandbox.labels" . | nindent 4 }}
-    app.kubernetes.io/component: keycloak-auth
-  annotations:
-    helm.sh/hook: post-install,post-upgrade
-    helm.sh/hook-weight: "10"
-    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded,hook-failed
+    app.kubernetes.io/component: keycloak-bootstrap
 spec:
-  backoffLimit: 6
-  ttlSecondsAfterFinished: 600
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "rhdh-agent-sandbox.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: keycloak-bootstrap
   template:
     metadata:
       labels:
         {{- include "rhdh-agent-sandbox.labels" . | nindent 8 }}
-        app.kubernetes.io/component: keycloak-auth
+        app.kubernetes.io/component: keycloak-bootstrap
     spec:
-      restartPolicy: OnFailure
       containers:
         - name: bootstrap
           image: {{ (index .Values "rhbk-neuroface").rhbk.image.repository }}:{{ (index .Values "rhbk-neuroface").rhbk.image.tag }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              cpu: 200m
+              memory: 512Mi
           env:
             - name: HOME
               value: /tmp
@@ -241,54 +250,62 @@ spec:
                 secretKeyRef:
                   name: {{ $secretName }}
                   key: client-secret
-          command: ["/bin/bash", "-ec"]
+          command: ["/bin/bash", "-c"]
           args:
             - |
               KCADM=/opt/keycloak/bin/kcadm.sh
               mkdir -p "${HOME}/.keycloak"
-              echo "waiting for ${KC_URL}/realms/${REALM}"
-              for _ in $(seq 1 90); do
-                if "${KCADM}" config credentials --server "${KC_URL}" --realm master --user "${ADMIN_USER}" --password "${ADMIN_PASSWORD}"; then
-                  break
-                fi
-                sleep 10
-              done
-              "${KCADM}" config credentials --server "${KC_URL}" --realm master --user "${ADMIN_USER}" --password "${ADMIN_PASSWORD}"
-              "${KCADM}" create roles -r "${REALM}" -s name="${ROLE}" -s "description=Developer profile for Developer Hub" || true
-              if "${KCADM}" get users -r "${REALM}" -q username="${USERNAME}" --fields username | grep -q "\"${USERNAME}\""; then
-                echo "user ${USERNAME} already exists; syncing password from the chart secret"
-              else
-                "${KCADM}" create users -r "${REALM}" \
-                  -s username="${USERNAME}" \
-                  -s email="${EMAIL}" \
-                  -s firstName="${FIRST_NAME}" \
-                  -s lastName="${LAST_NAME}" \
-                  -s enabled=true \
-                  -s emailVerified=true \
-                  -s 'requiredActions=["biometric-enrollment"]'
-              fi
-              "${KCADM}" set-password -r "${REALM}" --username "${USERNAME}" --new-password "${USER_PASSWORD}"
-              "${KCADM}" add-roles -r "${REALM}" --uusername "${USERNAME}" --rolename "${ROLE}" || true
               REDIRECT="${HUB_URL}/api/auth/oidc/handler/frame"
-              if "${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields clientId | grep -q "\"${CLIENT_ID}\""; then
-                CID=$("${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields id --format csv --noquotes | tail -n 1)
-                "${KCADM}" update "clients/${CID}" -r "${REALM}" \
-                  -s secret="${CLIENT_SECRET}" \
-                  -s "redirectUris=[\"${REDIRECT}\"]" \
-                  -s "webOrigins=[\"${HUB_URL}\"]"
-              else
-                "${KCADM}" create clients -r "${REALM}" \
-                  -s clientId="${CLIENT_ID}" \
-                  -s name="Developer Hub" \
-                  -s secret="${CLIENT_SECRET}" \
-                  -s protocol=openid-connect \
-                  -s publicClient=false \
-                  -s standardFlowEnabled=true \
-                  -s directAccessGrantsEnabled=false \
-                  -s serviceAccountsEnabled=false \
-                  -s "redirectUris=[\"${REDIRECT}\"]" \
-                  -s "webOrigins=[\"${HUB_URL}\"]" \
-                  -s 'defaultClientScopes=["web-origins","acr","profile","roles","email"]'
-              fi
-              echo "keycloak bootstrap done for ${USERNAME}"
+              ensure() {
+                if ! "${KCADM}" config credentials --server "${KC_URL}" --realm master --user "${ADMIN_USER}" --password "${ADMIN_PASSWORD}"; then
+                  echo "keycloak admin login failed"
+                  return 1
+                fi
+                "${KCADM}" create roles -r "${REALM}" -s name="${ROLE}" -s "description=Developer profile for Developer Hub" || true
+                if "${KCADM}" get users -r "${REALM}" -q username="${USERNAME}" --fields username | grep -q "\"${USERNAME}\""; then
+                  echo "user ${USERNAME} present"
+                else
+                  "${KCADM}" create users -r "${REALM}" \
+                    -s username="${USERNAME}" \
+                    -s email="${EMAIL}" \
+                    -s firstName="${FIRST_NAME}" \
+                    -s lastName="${LAST_NAME}" \
+                    -s enabled=true \
+                    -s emailVerified=true \
+                    -s 'requiredActions=["biometric-enrollment"]' || return 1
+                  "${KCADM}" set-password -r "${REALM}" --username "${USERNAME}" --new-password "${USER_PASSWORD}" || return 1
+                  echo "user ${USERNAME} created"
+                fi
+                "${KCADM}" add-roles -r "${REALM}" --uusername "${USERNAME}" --rolename "${ROLE}" || true
+                if "${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields clientId | grep -q "\"${CLIENT_ID}\""; then
+                  CID=$("${KCADM}" get clients -r "${REALM}" -q clientId="${CLIENT_ID}" --fields id --format csv --noquotes | tail -n 1)
+                  "${KCADM}" update "clients/${CID}" -r "${REALM}" \
+                    -s secret="${CLIENT_SECRET}" \
+                    -s "redirectUris=[\"${REDIRECT}\"]" \
+                    -s "webOrigins=[\"${HUB_URL}\"]" || return 1
+                  echo "client ${CLIENT_ID} present"
+                else
+                  "${KCADM}" create clients -r "${REALM}" \
+                    -s clientId="${CLIENT_ID}" \
+                    -s name="Developer Hub" \
+                    -s secret="${CLIENT_SECRET}" \
+                    -s protocol=openid-connect \
+                    -s publicClient=false \
+                    -s standardFlowEnabled=true \
+                    -s directAccessGrantsEnabled=false \
+                    -s serviceAccountsEnabled=false \
+                    -s "redirectUris=[\"${REDIRECT}\"]" \
+                    -s "webOrigins=[\"${HUB_URL}\"]" \
+                    -s 'defaultClientScopes=["web-origins","acr","profile","roles","email"]' || return 1
+                  echo "client ${CLIENT_ID} created"
+                fi
+              }
+              while true; do
+                if ensure; then
+                  echo "keycloak bootstrap ok"
+                else
+                  echo "keycloak bootstrap will retry"
+                fi
+                sleep 60
+              done
 {{- end }}
